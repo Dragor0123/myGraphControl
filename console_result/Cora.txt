@@ -1,0 +1,19 @@
+[2025-10-01 13:25:08] [INFO] Computing graph properties...
+Analyzing Cora...
+Saved properties to diagnostics/results/properties/Cora_properties.json
+
+================================================================================
+                           Graph Properties for Cora                            
+================================================================================
+Number of nodes:      2708
+Number of edges:      5278
+Homophily:            0.8100
+Conductance:          0.4955
+Clustering:           0.2407
+Assortativity:        -0.0659
+Spectral gap:         -0.0000
+Effective diameter:   9.00
+================================================================================
+
+
+

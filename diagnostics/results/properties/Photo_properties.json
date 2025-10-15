@@ -1,0 +1,11 @@
+{
+  "graph_name": "Photo",
+  "num_nodes": 7650,
+  "num_edges": 119081,
+  "homophily": 0.8272436408830964,
+  "conductance": 0.39568345323741005,
+  "clustering": 0.4039792743937545,
+  "assortativity": -0.04494270527930541,
+  "spectral_gap": 0.055418796837329865,
+  "effective_diameter": 6.0
+}

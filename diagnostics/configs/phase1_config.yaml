@@ -1,0 +1,233 @@
+# Phase 1 Diagnostic Experiments Configuration
+# GraphControl Distribution Mismatch Analysis
+
+# General Settings
+experiment_name: "phase1_property_analysis"
+random_seed: 42
+use_gpu: true
+gpu_id: 0
+
+# Dataset Configuration
+datasets:
+  # Pre-training corpus
+  pretrain:
+    - name: "Facebook"
+      path: "diagnostic_data/pretrain_graphs/facebook"
+    - name: "LiveJournal"
+      path: "diagnostic_data/pretrain_graphs/livejournal"
+    - name: "DBLP"
+      path: "diagnostic_data/pretrain_graphs/dblp"
+    - name: "IMDB"
+      path: "diagnostic_data/pretrain_graphs/imdb"
+    - name: "Academia"
+      path: "diagnostic_data/pretrain_graphs/academia"
+
+  # Downstream datasets - Homophilic
+  homophilic:
+    - name: "Cora"
+      path: "diagnostic_data/homophilic/cora"
+    - name: "CiteSeer"
+      path: "diagnostic_data/homophilic/citeseer"
+    - name: "PubMed"
+      path: "diagnostic_data/homophilic/pubmed"
+
+  # Downstream datasets - Heterophilic
+  heterophilic:
+    - name: "Texas"
+      path: "diagnostic_data/heterophilic/texas"
+    - name: "Wisconsin"
+      path: "diagnostic_data/heterophilic/wisconsin"
+    - name: "Actor"
+      path: "diagnostic_data/heterophilic/actor"
+    - name: "Squirrel"
+      path: "diagnostic_data/heterophilic/squirrel"
+    - name: "Chameleon"
+      path: "diagnostic_data/heterophilic/chameleon"
+
+  # Downstream datasets - Mixed
+  mixed:
+    - name: "Amazon-Photo"
+      path: "diagnostic_data/mixed/amazon_photo"
+    - name: "Coauthor-Physics"
+      path: "diagnostic_data/mixed/coauthor_physics"
+    - name: "US-Airport"
+      path: "diagnostic_data/mixed/us_airport"
+    - name: "Hindex"
+      path: "datasets/dataset/Hindex"
+
+# Experiment 1.1: Graph Property Profiling
+property_analysis:
+  enabled: true
+
+  # Metrics to compute
+  metrics:
+    - homophily
+    - conductance
+    - clustering
+    - assortativity
+    - spectral_gap
+    - effective_diameter
+
+  # Computation parameters
+  conductance_samples: 100  # Number of random subsets for conductance
+  diameter_sample_size: 500  # Number of node pairs for effective diameter
+  spectral_k: 10  # Number of eigenvalues to compute
+
+  # Caching
+  use_cache: true
+  cache_dir: "diagnostics/results/properties/.cache"
+
+  # Statistical analysis
+  outlier_threshold: 2.0  # Z-score threshold for outlier detection
+
+# Experiment 1.2: Condition Quality Analysis
+condition_quality:
+  enabled: true
+
+  # Analysis types
+  analyses:
+    - adjacency_alignment
+    - spectral_distance
+    - diffusion_divergence
+    - gradient_flow
+
+  # Parameters
+  message_passing_steps: 3
+  spectral_k: 10
+  num_random_walks: 100
+
+  # Gradient tracking
+  track_gradients: true
+  gradient_log_interval: 10  # Log every N steps
+
+# Experiment 1.3: Performance Correlation Analysis
+correlation_study:
+  enabled: true
+
+  # Statistical tests
+  tests:
+    - pearson
+    - spearman
+    - t_test
+    - ks_test
+
+  # Regression analysis
+  regression:
+    linear: true
+    polynomial: true
+    polynomial_degree: 2
+
+  # Threshold analysis
+  performance_drop_threshold: 0.10  # 10% drop
+  failure_threshold: 0.20  # 20% drop for failure cases
+
+  # Grouping for statistical tests
+  property_gap_threshold: 0.3  # Split into high/low gap groups
+
+# Visualization Settings
+visualization:
+  enabled: true
+
+  # Plot types
+  plots:
+    - property_distributions
+    - property_violin
+    - property_heatmap
+    - correlation_scatter
+    - correlation_matrix
+    - regression_confidence
+    - gradient_flow
+    - eigenvalue_comparison
+
+  # Plot parameters
+  dpi: 300
+  figure_format: "png"
+  style: "whitegrid"
+  color_palette: "Set2"
+
+# Output Settings
+output:
+  base_dir: "diagnostics/results"
+
+  # Subdirectories
+  properties_dir: "properties"
+  plots_dir: "plots"
+  tables_dir: "tables"
+
+  # File formats
+  save_json: true
+  save_csv: true
+  save_latex: false
+
+  # Logging
+  log_level: "INFO"
+  log_file: "phase1_experiment.log"
+
+# Reproducibility
+reproducibility:
+  set_random_seeds: true
+  deterministic_algorithms: true
+  save_config: true
+  version_control_properties: true
+
+# Performance Optimization
+optimization:
+  # GPU memory management
+  batch_eigenvalue_computation: true
+  use_sparse_operations: true
+  checkpoint_long_computations: true
+
+  # Parallelization
+  parallel_dataset_processing: true
+  num_workers: 4
+
+  # Approximation for large graphs
+  large_graph_threshold: 10000  # Number of nodes
+  use_approximation_for_large_graphs: true
+
+# Error Handling
+error_handling:
+  handle_disconnected_components: true
+  check_numerical_stability: true
+  validate_property_ranges: true
+  skip_failed_datasets: false
+  save_partial_results: true
+
+# Success Criteria
+success_criteria:
+  # Quantitative goals
+  min_correlation_significance: 0.05  # p-value threshold
+  min_correlation_strength: 0.5  # |r| threshold
+  min_property_prediction_accuracy: 0.70
+  min_performance_gap: 0.15  # 15% difference
+
+  # Minimum dataset requirements
+  min_pretrain_datasets: 3
+  min_downstream_datasets: 5
+  min_samples_per_test: 3
+
+# Experiment Metadata
+metadata:
+  description: "Phase 1 diagnostic experiments to quantify structural property mismatch"
+  objective: "Validate hypothesis that property mismatch causes performance degradation"
+  phase: 1
+  version: "1.0.0"
+  author: "Research Team"
+  date: "2025-10-01"
+
+# Notes
+notes: |
+  This configuration file controls Phase 1 diagnostic experiments.
+
+  Key experiments:
+  1. Graph Property Profiling - Quantify structural properties
+  2. Condition Quality Analysis - Evaluate feature-based conditions
+  3. Performance Correlation - Correlate properties with performance
+
+  Expected outcomes:
+  - Statistical correlation between property gaps and performance
+  - Identification of critical properties (homophily, conductance, etc.)
+  - Clear recommendations for Phase 2 improvements
+
+  Modify parameters as needed based on computational resources and
+  dataset availability.

@@ -1,0 +1,11 @@
+{
+  "graph_name": "DBLP",
+  "num_nodes": 17716,
+  "num_edges": 52867,
+  "homophily": 0.8279266839427242,
+  "conductance": 0.3333333333333333,
+  "clustering": 0.13443901556662408,
+  "assortativity": -0.012026342087283324,
+  "spectral_gap": 0.0026922523975372314,
+  "effective_diameter": 10.0
+}

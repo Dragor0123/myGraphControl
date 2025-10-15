@@ -7,7 +7,8 @@ import numpy as np
 from utils.random import reset_random_seed
 from utils.args import Arguments
 from utils.sampling import collect_subgraphs
-from utils.transforms import process_attributes, obtain_attributes
+from utils.transforms import (process_attributes, obtain_attributes, compute_adaptive_threshold,
+                              process_attributes_continuous, obtain_attributes_continuous)
 from models import load_model
 from datasets import NodeDataset
 from optimizers import create_optimizer
@@ -18,14 +19,25 @@ def preprocess(config, dataset_obj, device):
     
     print('generating subgraphs....')
     
-    train_idx = dataset_obj.data.train_mask.nonzero().squeeze()
-    test_idx = dataset_obj.data.test_mask.nonzero().squeeze()
+    if dataset_obj.data.train_mask.dim() > 1:
+        # Multiple splits - select first split (column 0)
+        train_idx = dataset_obj.data.train_mask[:, 0].nonzero().squeeze()
+        test_idx = dataset_obj.data.test_mask[:, 0].nonzero().squeeze()
+    else:
+        # Single split
+        train_idx = dataset_obj.data.train_mask.nonzero().squeeze()
+        test_idx = dataset_obj.data.test_mask.nonzero().squeeze()
     
     train_graphs = collect_subgraphs(train_idx, dataset_obj.data, walk_steps=config.walk_steps, restart_ratio=config.restart)
     test_graphs = collect_subgraphs(test_idx, dataset_obj.data, walk_steps=config.walk_steps, restart_ratio=config.restart)
 
-    [process_attributes(g, use_adj=config.use_adj, threshold=config.threshold, num_dim=config.num_dim) for g in train_graphs]
-    [process_attributes(g, use_adj=config.use_adj, threshold=config.threshold, num_dim=config.num_dim) for g in test_graphs]
+    # Choose processing method: continuous vs binary threshold
+    if config.continuous:
+        [process_attributes_continuous(g, use_adj=config.use_adj, k=config.topk, num_dim=config.num_dim) for g in train_graphs]
+        [process_attributes_continuous(g, use_adj=config.use_adj, k=config.topk, num_dim=config.num_dim) for g in test_graphs]
+    else:
+        [process_attributes(g, use_adj=config.use_adj, threshold=config.threshold, num_dim=config.num_dim) for g in train_graphs]
+        [process_attributes(g, use_adj=config.use_adj, threshold=config.threshold, num_dim=config.num_dim) for g in test_graphs]
     
         
     train_loader = DataLoader(train_graphs, shuffle=True, **kwargs)
@@ -88,15 +100,34 @@ def finetune(config, model, train_loader, device, full_x_sim, test_loader):
 
 
 def main(config):
-    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu') 
-    
+    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+
     dataset_obj = NodeDataset(config.dataset, n_seeds=config.seeds)
     dataset_obj.print_statistics()
-    
-    # For large graph, we use cpu to preprocess it rather than gpu because of OOM problem.
-    if dataset_obj.num_nodes < 30000:
-        dataset_obj.to(device)
-    x_sim = obtain_attributes(dataset_obj.data, use_adj=False, threshold=config.threshold).to(device)
+
+    # Determine condition generation method
+    if config.continuous:
+        print(f"[Continuous Weighted Condition] Using top-k={config.topk if config.topk else 'auto'}")
+        # For large graph, we use cpu to preprocess it rather than gpu because of OOM problem.
+        if dataset_obj.num_nodes < 30000:
+            dataset_obj.to(device)
+        x_sim = obtain_attributes_continuous(dataset_obj.data, use_adj=False, k=config.topk).to(device)
+    else:
+        # Binary threshold mode (original or adaptive)
+        if config.adaptive_threshold:
+            threshold = compute_adaptive_threshold(config.dataset)
+            print(f"[Adaptive Threshold] Using: {threshold:.3f}")
+        else:
+            threshold = config.threshold
+            print(f"[Fixed Threshold] Using: {threshold:.3f}")
+
+        # For large graph, we use cpu to preprocess it rather than gpu because of OOM problem.
+        if dataset_obj.num_nodes < 30000:
+            dataset_obj.to(device)
+        x_sim = obtain_attributes(dataset_obj.data, use_adj=False, threshold=threshold).to(device)
+
+        # Update config.threshold for subgraph processing
+        config.threshold = threshold
     
     dataset_obj.to('cpu') # Otherwise the deepcopy will raise an error
     num_node_features = config.num_dim

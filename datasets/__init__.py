@@ -1,5 +1,6 @@
 from torch_geometric.utils import to_undirected, homophily
 import torch_geometric.transforms as T
+from torch_geometric.datasets import WikipediaNetwork, Actor as ActorDataset
 import copy
 import torch
 import os
@@ -18,7 +19,10 @@ dataset_dict = {
     'europe': Airports,
     'DBLP': CitationFull,
     'Cora_ML': CitationFull,
-    'Hindex': HindexDataset
+    'Hindex': HindexDataset,
+    'Chameleon': WikipediaNetwork,
+    'Squirrel': WikipediaNetwork,
+    'Actor': ActorDataset
 }
 
 PATH = './datasets/data'
@@ -29,6 +33,11 @@ def load_dataset(dataset_name, trans=None):
             return dataset_dict[dataset_name](root=f'{PATH}/{dataset_name}')
         else:
             return dataset_dict[dataset_name](root=f'{PATH}/{dataset_name}', transform=T.Compose([trans]))
+    elif dataset_name in ['Actor']:
+        if trans == None:
+            return dataset_dict[dataset_name](root=PATH)
+        else:
+            return dataset_dict[dataset_name](root=PATH, transform=T.Compose([trans]))
     else:
         if trans == None:
             return dataset_dict[dataset_name](root=PATH, name=dataset_name)
@@ -42,6 +51,8 @@ class NodeDataset:
         self.dataset_name = dataset_name
         if dataset_name in ['Hindex']:
             self.dataset = dataset_dict[dataset_name](root=f'{self.path}/{dataset_name}', transform=trans)
+        elif dataset_name in ['Actor']:
+            self.dataset = dataset_dict[dataset_name](root=self.path, transform=trans)
         else:
             self.dataset = dataset_dict[dataset_name](root=f'{self.path}', name=dataset_name, transform=trans)
 

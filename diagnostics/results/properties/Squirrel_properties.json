@@ -1,0 +1,11 @@
+{
+  "graph_name": "Squirrel",
+  "num_nodes": 5201,
+  "num_edges": 108536,
+  "homophily": 0.2239430974833351,
+  "conductance": 0.425531914893617,
+  "clustering": 0.42220398192429115,
+  "assortativity": -0.22682185352709092,
+  "spectral_gap": 0.024191001430153847,
+  "effective_diameter": 4.0
+}

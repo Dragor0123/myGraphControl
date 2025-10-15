@@ -1,0 +1,11 @@
+{
+  "graph_name": "Actor",
+  "num_nodes": 7600,
+  "num_edges": 15009,
+  "homophily": 0.21876145108098205,
+  "conductance": 0.6010827753241202,
+  "clustering": 0.08019255113574139,
+  "assortativity": -0.046870850400201676,
+  "spectral_gap": 0.002361849881708622,
+  "effective_diameter": 6.0
+}

@@ -133,9 +133,30 @@ def collect_subgraphs(selected_id, graph, walk_steps=20, restart_ratio=0.5):
     current_nodes = start_nodes.clone()
     history = start_nodes.clone().unsqueeze(0)
     signs = torch.ones(graph_num, dtype=torch.bool).unsqueeze(0)
+    # Create adjacency list for efficient neighbor lookup
+    adj_list = {}
+    for j in range(edge_index.size(1)):
+        src, dst = edge_index[0, j].item(), edge_index[1, j].item()
+        if src not in adj_list:
+            adj_list[src] = []
+        adj_list[src].append(dst)
+    
     for i in range(walk_steps):
         seed = torch.rand([graph_num])
-        nei = adj_t.sample(1, current_nodes).squeeze()
+        
+        # Sample neighbors using adjacency list
+        nei = torch.zeros_like(current_nodes)
+            
+        for j in range(current_nodes.size(0)):
+            node = current_nodes[j].item()
+                
+            if node in adj_list and len(adj_list[node]) > 0:
+                neighbors = adj_list[node]
+                idx = torch.randint(0, len(neighbors), (1,)).item()
+                nei[j] = neighbors[idx]
+            else:
+                nei[j] = node  # Stay at current node if no neighbors
+        
         sign = seed < restart_ratio
         nei[sign] = start_nodes[sign]
         history = torch.cat((history, nei.unsqueeze(0)), dim=0)

@@ -1,0 +1,11 @@
+{
+  "graph_name": "Cora_ML",
+  "num_nodes": 2995,
+  "num_edges": 8158,
+  "homophily": 0.7885511154694778,
+  "conductance": 0.2727272727272727,
+  "clustering": 0.2747855858012677,
+  "assortativity": -0.07206001964302336,
+  "spectral_gap": 0.018492264673113823,
+  "effective_diameter": 7.0
+}

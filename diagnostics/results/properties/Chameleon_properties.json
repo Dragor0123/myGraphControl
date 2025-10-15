@@ -1,0 +1,11 @@
+{
+  "graph_name": "Chameleon",
+  "num_nodes": 2277,
+  "num_edges": 18050,
+  "homophily": 0.23500734051688318,
+  "conductance": 0.26750448833034113,
+  "clustering": 0.48135057608791076,
+  "assortativity": -0.1994823742239619,
+  "spectral_gap": 0.00884861871600151,
+  "effective_diameter": 5.0
+}
