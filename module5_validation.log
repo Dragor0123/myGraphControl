@@ -1,0 +1,31 @@
+/home/h2tae/anaconda3/envs/gcontrol/lib/python3.9/site-packages/torch/cuda/__init__.py:611: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+Chameleon: Number of nodes: 2277, Dimension of features: 2325, Number of edges: 62792, Number of classes: 5, Homophily: 0.23053891956806183, Class ratio: {0: 0.2, 3: 0.23, 4: 0.17, 2: 0.2, 1: 0.2}.
+We use the preset splits.
+[Continuous Weighted Condition] Using top-k=auto
+[Continuous Condition] N=2277, k=10, Sparsity=0.004
+[Continuous Condition] λ_min=0.000010, λ_max=1.542470
+[Band-Gating] L_cond computed: λ_max=1.5427
+generating subgraphs....
+[Band-Gating] Enabled with K=3, alpha_high_max=None
+[Confidence-EMA] Enabled with tau=0.9, warmup=10
+[Module 5] SpecControlLoss enabled: λ_cons=0.1, λ_spec=0.001
+  0%|          | 0/15 [00:00<?, ?it/s]  0%|          | 0/15 [00:00<?, ?it/s]
+Traceback (most recent call last):
+  File "/home/h2tae/wkspace/GraphControl/graphcontrol.py", line 499, in <module>
+    main(config)
+  File "/home/h2tae/wkspace/GraphControl/graphcontrol.py", line 409, in main
+    best_acc, epoch_logs = finetune(config, model, train_loader, device, x_sim, test_loader, L_cond_full, lambda_max, full_x_orig)
+  File "/home/h2tae/wkspace/GraphControl/graphcontrol.py", line 210, in finetune
+    loss, loss_dict = spec_criterion(
+  File "/home/h2tae/anaconda3/envs/gcontrol/lib/python3.9/site-packages/torch/nn/modules/module.py", line 1518, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/h2tae/anaconda3/envs/gcontrol/lib/python3.9/site-packages/torch/nn/modules/module.py", line 1527, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/h2tae/wkspace/GraphControl/utils/losses.py", line 199, in forward
+    L_spec, E_dict = self.spectral_loss(Z_base, Z_control, L_base, L_cond, band_filters, lambda_max)
+  File "/home/h2tae/wkspace/GraphControl/utils/losses.py", line 118, in spectral_loss
+    Z_cond_filtered = chebyshev_recurrence(L_cond_scaled, Z_control, coeffs)
+  File "/home/h2tae/wkspace/GraphControl/models/filters.py", line 85, in chebyshev_recurrence
+    T.append(torch.mm(L_scaled, H))
+RuntimeError: mat1 and mat2 shapes cannot be multiplied (11492x11492 and 128x5)

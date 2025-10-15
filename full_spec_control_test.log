@@ -1,0 +1,61 @@
+/home/h2tae/anaconda3/envs/gcontrol/lib/python3.9/site-packages/torch/cuda/__init__.py:611: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+Chameleon: Number of nodes: 2277, Dimension of features: 2325, Number of edges: 62792, Number of classes: 5, Homophily: 0.23053891956806183, Class ratio: {0: 0.2, 3: 0.23, 4: 0.17, 2: 0.2, 1: 0.2}.
+We use the preset splits.
+[Continuous Weighted Condition] Using top-k=auto
+[Continuous Condition] N=2277, k=10, Sparsity=0.004
+[Continuous Condition] λ_min=0.000010, λ_max=1.542470
+[Band-Gating] L_cond computed: λ_max=1.5427
+generating subgraphs....
+[Band-Gating] Enabled with K=3, alpha_high_max=None
+[Confidence-EMA] Enabled with tau=0.9, warmup=10
+[LoRA] Applying LoRA to GIN MLP layers (rank=4, alpha=1.0)
+[LoRA] Target GIN layers: [0, 1, 2, 3] (out of 4 total)
+  [LoRA] Applied to GIN[0].MLP.linear[0]
+  [LoRA] Applied to GIN[0].MLP.linear[1]
+  [LoRA] Applied to GIN[1].MLP.linear[0]
+  [LoRA] Applied to GIN[1].MLP.linear[1]
+  [LoRA] Applied to GIN[2].MLP.linear[0]
+  [LoRA] Applied to GIN[2].MLP.linear[1]
+  [LoRA] Applied to GIN[3].MLP.linear[0]
+  [LoRA] Applied to GIN[3].MLP.linear[1]
+[LoRA] Total LoRA layers applied: 8
+[Phase-1] Freezing base encoder, enabling condition path
+[Phase-1] Parameter Statistics:
+  Total params:      158,380
+  Trainable params:  80,024 (50.53%)
+  LoRA params:       0 (0.00%)
+[Module 5] SpecControlLoss enabled: λ_cons=0.1, λ_spec=0.001
+  0%|          | 0/35 [00:00<?, ?it/s]  0%|          | 0/35 [00:03<?, ?it/s, Epoch=0, Loss=2.1737, Acc=0.2171, Phase=P1, α_L=0.119, α_M=0.119, α_H=0.120, Conf=0.652, Spec/Cls=3.752]  3%|▎         | 1/35 [00:03<02:04,  3.65s/it, Epoch=0, Loss=2.1737, Acc=0.2171, Phase=P1, α_L=0.119, α_M=0.119, α_H=0.120, Conf=0.652, Spec/Cls=3.752]  6%|▌         | 2/35 [00:05<01:34,  2.88s/it, Epoch=0, Loss=2.1737, Acc=0.2171, Phase=P1, α_L=0.119, α_M=0.119, α_H=0.120, Conf=0.652, Spec/Cls=3.752]  9%|▊         | 3/35 [00:08<01:22,  2.59s/it, Epoch=0, Loss=2.1737, Acc=0.2171, Phase=P1, α_L=0.119, α_M=0.119, α_H=0.120, Conf=0.652, Spec/Cls=3.752]  9%|▊         | 3/35 [00:11<01:22,  2.59s/it, Epoch=3, Loss=1.6915, Acc=0.3596, Phase=P1, α_L=0.118, α_M=0.118, α_H=0.121, Conf=0.652, Spec/Cls=4.585] 11%|█▏        | 4/35 [00:11<01:25,  2.77s/it, Epoch=3, Loss=1.6915, Acc=0.3596, Phase=P1, α_L=0.118, α_M=0.118, α_H=0.121, Conf=0.652, Spec/Cls=4.585] 14%|█▍        | 5/35 [00:13<01:17,  2.58s/it, Epoch=3, Loss=1.6915, Acc=0.3596, Phase=P1, α_L=0.118, α_M=0.118, α_H=0.121, Conf=0.652, Spec/Cls=4.585] 17%|█▋        | 6/35 [00:15<01:11,  2.46s/it, Epoch=3, Loss=1.6915, Acc=0.3596, Phase=P1, α_L=0.118, α_M=0.118, α_H=0.121, Conf=0.652, Spec/Cls=4.585] 17%|█▋        | 6/35 [00:18<01:11,  2.46s/it, Epoch=6, Loss=1.5475, Acc=0.3794, Phase=P1, α_L=0.118, α_M=0.117, α_H=0.122, Conf=0.652, Spec/Cls=4.740] 20%|██        | 7/35 [00:18<01:14,  2.67s/it, Epoch=6, Loss=1.5475, Acc=0.3794, Phase=P1, α_L=0.118, α_M=0.117, α_H=0.122, Conf=0.652, Spec/Cls=4.740] 23%|██▎       | 8/35 [00:21<01:08,  2.53s/it, Epoch=6, Loss=1.5475, Acc=0.3794, Phase=P1, α_L=0.118, α_M=0.117, α_H=0.122, Conf=0.652, Spec/Cls=4.740] 26%|██▌       | 9/35 [00:23<01:03,  2.44s/it, Epoch=6, Loss=1.5475, Acc=0.3794, Phase=P1, α_L=0.118, α_M=0.117, α_H=0.122, Conf=0.652, Spec/Cls=4.740] 26%|██▌       | 9/35 [00:26<01:03,  2.44s/it, Epoch=9, Loss=1.4716, Acc=0.3860, Phase=P1, α_L=0.117, α_M=0.117, α_H=0.122, Conf=0.653, Spec/Cls=4.620] 29%|██▊       | 10/35 [00:26<01:05,  2.63s/it, Epoch=9, Loss=1.4716, Acc=0.3860, Phase=P1, α_L=0.117, α_M=0.117, α_H=0.122, Conf=0.653, Spec/Cls=4.620] 31%|███▏      | 11/35 [00:28<01:00,  2.51s/it, Epoch=9, Loss=1.4716, Acc=0.3860, Phase=P1, α_L=0.117, α_M=0.117, α_H=0.122, Conf=0.653, Spec/Cls=4.620] 34%|███▍      | 12/35 [00:30<00:55,  2.42s/it, Epoch=9, Loss=1.4716, Acc=0.3860, Phase=P1, α_L=0.117, α_M=0.117, α_H=0.122, Conf=0.653, Spec/Cls=4.620] 34%|███▍      | 12/35 [00:33<00:55,  2.42s/it, Epoch=12, Loss=1.4157, Acc=0.4013, Phase=P1, α_L=0.117, α_M=0.116, α_H=0.123, Conf=0.698, Spec/Cls=4.454] 37%|███▋      | 13/35 [00:33<00:57,  2.61s/it, Epoch=12, Loss=1.4157, Acc=0.4013, Phase=P1, α_L=0.117, α_M=0.116, α_H=0.123, Conf=0.698, Spec/Cls=4.454] 40%|████      | 14/35 [00:36<00:52,  2.50s/it, Epoch=12, Loss=1.4157, Acc=0.4013, Phase=P1, α_L=0.117, α_M=0.116, α_H=0.123, Conf=0.698, Spec/Cls=4.454] 43%|████▎     | 15/35 [00:38<00:48,  2.42s/it, Epoch=12, Loss=1.4157, Acc=0.4013, Phase=P1, α_L=0.117, α_M=0.116, α_H=0.123, Conf=0.698, Spec/Cls=4.454] 43%|████▎     | 15/35 [00:41<00:48,  2.42s/it, Epoch=15, Loss=1.3774, Acc=0.4101, Phase=P1, α_L=0.115, α_M=0.115, α_H=0.124, Conf=0.695, Spec/Cls=4.389] 46%|████▌     | 16/35 [00:41<00:49,  2.62s/it, Epoch=15, Loss=1.3774, Acc=0.4101, Phase=P1, α_L=0.115, α_M=0.115, α_H=0.124, Conf=0.695, Spec/Cls=4.389] 49%|████▊     | 17/35 [00:43<00:45,  2.54s/it, Epoch=15, Loss=1.3774, Acc=0.4101, Phase=P1, α_L=0.115, α_M=0.115, α_H=0.124, Conf=0.695, Spec/Cls=4.389] 51%|█████▏    | 18/35 [00:46<00:41,  2.45s/it, Epoch=15, Loss=1.3774, Acc=0.4101, Phase=P1, α_L=0.115, α_M=0.115, α_H=0.124, Conf=0.695, Spec/Cls=4.389] 51%|█████▏    | 18/35 [00:49<00:41,  2.45s/it, Epoch=18, Loss=1.2978, Acc=0.4276, Phase=P1, α_L=0.114, α_M=0.115, α_H=0.125, Conf=0.701, Spec/Cls=4.520] 54%|█████▍    | 19/35 [00:49<00:42,  2.64s/it, Epoch=18, Loss=1.2978, Acc=0.4276, Phase=P1, α_L=0.114, α_M=0.115, α_H=0.125, Conf=0.701, Spec/Cls=4.520] 57%|█████▋    | 20/35 [00:51<00:37,  2.53s/it, Epoch=18, Loss=1.2978, Acc=0.4276, Phase=P1, α_L=0.114, α_M=0.115, α_H=0.125, Conf=0.701, Spec/Cls=4.520] 60%|██████    | 21/35 [00:53<00:34,  2.45s/it, Epoch=18, Loss=1.2978, Acc=0.4276, Phase=P1, α_L=0.114, α_M=0.115, α_H=0.125, Conf=0.701, Spec/Cls=4.520] 60%|██████    | 21/35 [00:56<00:34,  2.45s/it, Epoch=21, Loss=1.4028, Acc=0.4189, Phase=P2, α_L=0.112, α_M=0.114, α_H=0.127, Conf=0.696, LoRA=4.84e-03, Spec/Cls=4.010] 63%|██████▎   | 22/35 [00:56<00:34,  2.65s/it, Epoch=21, Loss=1.4028, Acc=0.4189, Phase=P2, α_L=0.112, α_M=0.114, α_H=0.127, Conf=0.696, LoRA=4.84e-03, Spec/Cls=4.010] 66%|██████▌   | 23/35 [00:59<00:30,  2.54s/it, Epoch=21, Loss=1.4028, Acc=0.4189, Phase=P2, α_L=0.112, α_M=0.114, α_H=0.127, Conf=0.696, LoRA=4.84e-03, Spec/Cls=4.010] 69%|██████▊   | 24/35 [01:01<00:27,  2.46s/it, Epoch=21, Loss=1.4028, Acc=0.4189, Phase=P2, α_L=0.112, α_M=0.114, α_H=0.127, Conf=0.696, LoRA=4.84e-03, Spec/Cls=4.010] 69%|██████▊   | 24/35 [01:04<00:27,  2.46s/it, Epoch=24, Loss=1.2472, Acc=0.4452, Phase=P2, α_L=0.111, α_M=0.113, α_H=0.128, Conf=0.702, LoRA=7.34e-03, Spec/Cls=4.374] 71%|███████▏  | 25/35 [01:04<00:26,  2.64s/it, Epoch=24, Loss=1.2472, Acc=0.4452, Phase=P2, α_L=0.111, α_M=0.113, α_H=0.128, Conf=0.702, LoRA=7.34e-03, Spec/Cls=4.374] 74%|███████▍  | 26/35 [01:06<00:22,  2.53s/it, Epoch=24, Loss=1.2472, Acc=0.4452, Phase=P2, α_L=0.111, α_M=0.113, α_H=0.128, Conf=0.702, LoRA=7.34e-03, Spec/Cls=4.374] 77%|███████▋  | 27/35 [01:08<00:19,  2.45s/it, Epoch=24, Loss=1.2472, Acc=0.4452, Phase=P2, α_L=0.111, α_M=0.113, α_H=0.128, Conf=0.702, LoRA=7.34e-03, Spec/Cls=4.374] 77%|███████▋  | 27/35 [01:12<00:19,  2.45s/it, Epoch=27, Loss=1.2585, Acc=0.4386, Phase=P2, α_L=0.110, α_M=0.112, α_H=0.130, Conf=0.703, LoRA=6.69e-03, Spec/Cls=4.147] 80%|████████  | 28/35 [01:12<00:18,  2.64s/it, Epoch=27, Loss=1.2585, Acc=0.4386, Phase=P2, α_L=0.110, α_M=0.112, α_H=0.130, Conf=0.703, LoRA=6.69e-03, Spec/Cls=4.147] 83%|████████▎ | 29/35 [01:14<00:15,  2.52s/it, Epoch=27, Loss=1.2585, Acc=0.4386, Phase=P2, α_L=0.110, α_M=0.112, α_H=0.130, Conf=0.703, LoRA=6.69e-03, Spec/Cls=4.147] 86%|████████▌ | 30/35 [01:16<00:12,  2.46s/it, Epoch=27, Loss=1.2585, Acc=0.4386, Phase=P2, α_L=0.110, α_M=0.112, α_H=0.130, Conf=0.703, LoRA=6.69e-03, Spec/Cls=4.147] 86%|████████▌ | 30/35 [01:19<00:12,  2.46s/it, Epoch=30, Loss=1.2249, Acc=0.4518, Phase=P2, α_L=0.109, α_M=0.112, α_H=0.131, Conf=0.702, LoRA=5.76e-03, Spec/Cls=4.140] 89%|████████▊ | 31/35 [01:19<00:10,  2.66s/it, Epoch=30, Loss=1.2249, Acc=0.4518, Phase=P2, α_L=0.109, α_M=0.112, α_H=0.131, Conf=0.702, LoRA=5.76e-03, Spec/Cls=4.140] 91%|█████████▏| 32/35 [01:21<00:07,  2.55s/it, Epoch=30, Loss=1.2249, Acc=0.4518, Phase=P2, α_L=0.109, α_M=0.112, α_H=0.131, Conf=0.702, LoRA=5.76e-03, Spec/Cls=4.140] 94%|█████████▍| 33/35 [01:24<00:04,  2.47s/it, Epoch=30, Loss=1.2249, Acc=0.4518, Phase=P2, α_L=0.109, α_M=0.112, α_H=0.131, Conf=0.702, LoRA=5.76e-03, Spec/Cls=4.140] 94%|█████████▍| 33/35 [01:27<00:04,  2.47s/it, Epoch=33, Loss=1.1674, Acc=0.4539, Phase=P2, α_L=0.108, α_M=0.111, α_H=0.132, Conf=0.704, LoRA=5.55e-03, Spec/Cls=4.529] 97%|█████████▋| 34/35 [01:27<00:02,  2.69s/it, Epoch=33, Loss=1.1674, Acc=0.4539, Phase=P2, α_L=0.108, α_M=0.111, α_H=0.132, Conf=0.704, LoRA=5.55e-03, Spec/Cls=4.529]100%|██████████| 35/35 [01:29<00:00,  2.56s/it, Epoch=33, Loss=1.1674, Acc=0.4539, Phase=P2, α_L=0.108, α_M=0.111, α_H=0.132, Conf=0.704, LoRA=5.55e-03, Spec/Cls=4.529]100%|██████████| 35/35 [01:29<00:00,  2.56s/it, Epoch=33, Loss=1.1674, Acc=0.4539, Phase=P2, α_L=0.108, α_M=0.111, α_H=0.132, Conf=0.704, LoRA=5.55e-03, Spec/Cls=4.529]
+
+================================================================================
+[Phase Transition] Epoch 20: Activating LoRA
+================================================================================
+[Phase-2] Enabling LoRA parameters
+[Phase-2] Parameter Statistics:
+  Total params:      158,380
+  Trainable params:  84,060 (53.07%)
+  LoRA params:       4,036 (2.55%)
+
+Seed: 0, Best Accuracy: 0.4539
+
+==========================================================================================
+DETAILED EPOCH LOGS
+==========================================================================================
+Epoch    Phase    Loss       Accuracy   α_L      α_M      α_H      Conf     LoRA_Reg  
+------------------------------------------------------------------------------------------
+0        P1       2.1737     0.2171     0.1188   0.1187   0.1199   0.6522   0.0000e+00
+3        P1       1.6915     0.3596     0.1183   0.1175   0.1209   0.6524   0.0000e+00
+6        P1       1.5475     0.3794     0.1178   0.1168   0.1216   0.6523   0.0000e+00
+9        P1       1.4716     0.3860     0.1173   0.1165   0.1222   0.6529   0.0000e+00
+12       P1       1.4157     0.4013     0.1166   0.1160   0.1229   0.6985   0.0000e+00
+15       P1       1.3774     0.4101     0.1153   0.1152   0.1242   0.6946   0.0000e+00
+18       P1       1.2978     0.4276     0.1142   0.1148   0.1252   0.7007   0.0000e+00
+21       P2       1.4028     0.4189     0.1124   0.1136   0.1271   0.6958   4.8421e-03
+24       P2       1.2472     0.4452     0.1112   0.1128   0.1283   0.7019   7.3362e-03
+27       P2       1.2585     0.4386     0.1101   0.1120   0.1295   0.7029   6.6880e-03
+30       P2       1.2249     0.4518     0.1089   0.1116   0.1307   0.7023   5.7561e-03
+33       P2       1.1674     0.4539     0.1076   0.1110   0.1320   0.7045   5.5469e-03
+==========================================================================================
+
+# final_acc: 0.4539±0.0000

@@ -63,3 +63,13 @@ CUDA_VISIBLE_DEVICES=0 python graphcontrol.py --dataset Hindex --epochs 100 --lr
 --model: default GCC_GraphControl, [GCC, GCC_GraphControl] can also be choosen. GCC refers to utilizing GCC as a pre-trained model and fine-tuning it on target data. On the other hand, GCC_GraphControl involves incorporating GraphControl with GCC to address the "transferability-specificity dilemma." Additional pre-trained models will be introduced in the updated version.
 ```
 More details and explanations are in `utils/args.py`
+
+-----
+  python graphcontrol.py --dataset Chameleon --seeds 0 1 2 3 4 \
+    --continuous --topk auto \
+    --band_gate --cheb_k 3 \
+    --confidence ema --conf_tau 0.9 --conf_warmup 10 \
+    --lora --lora_rank 4 --lora_alpha 1.0 --lora_dropout 0.05 \
+    --phase1_epochs 80 --phase2_epochs 60 \
+    --cons_w 0.1 --spec_w 1e-3 --lora_w 1e-4 \
+    --epochs 150 --patience 50

@@ -160,12 +160,53 @@ class GCC(nn.Module):
 
         e_feat = None
 
-        x, all_outputs = self.gnn(n_feat, edge_index, batch)
-       
+        x, all_outputs, _ = self.gnn(n_feat, edge_index, batch)
+
         if self.norm:
             x = F.normalize(x, p=2, dim=-1, eps=1e-5)
 
         return x
+
+    def forward_subgraph_with_nodes(self, x, edge_index, batch, root_n_id, edge_weight=None, frozen=False, **kwargs):
+        """Forward pass that returns both pooled features and node embeddings
+
+        Returns
+        -------
+        pooled_score : tensor
+            Graph-level pooled features
+        node_h : tensor
+            Node-level embeddings from last GNN layer
+        """
+        if self.degree_input:
+            device = x.device
+            degrees = torch_geometric.utils.degree(edge_index[0]).long().to(device)
+            ego_indicator = torch.zeros(x.shape[0]).bool().to(device)
+            ego_indicator[root_n_id] = True
+
+            n_feat = torch.cat(
+                (
+                    x,
+                    self.degree_embedding(degrees.clamp(0, self.max_degree)),
+                    ego_indicator.unsqueeze(1).float(),
+                ),
+                dim=-1,
+            )
+        else:
+            n_feat = torch.cat(
+                (
+                    x,
+                ),
+                dim=-1,
+            )
+
+        e_feat = None
+
+        pooled_score, all_outputs, node_h = self.gnn(n_feat, edge_index, batch)
+
+        if self.norm:
+            pooled_score = F.normalize(pooled_score, p=2, dim=-1, eps=1e-5)
+
+        return pooled_score, node_h
 
 
 class SELayer(nn.Module):
@@ -385,5 +426,6 @@ class UnsupervisedGIN(nn.Module):
             all_outputs.append(pooled_h)
             score_over_layer += self.drop(self.linears_prediction[i](pooled_h))
 
-        return score_over_layer, all_outputs[1:]
+        # Return node embeddings from last layer for band-gating
+        return score_over_layer, all_outputs[1:], hidden_rep[-1]
 

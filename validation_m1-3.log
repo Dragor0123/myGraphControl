@@ -1,0 +1,19 @@
+/home/h2tae/anaconda3/envs/gcontrol/lib/python3.9/site-packages/torch/cuda/__init__.py:611: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+Chameleon: Number of nodes: 2277, Dimension of features: 2325, Number of edges: 62792, Number of classes: 5, Homophily: 0.23053891956806183, Class ratio: {0: 0.2, 3: 0.23, 4: 0.17, 2: 0.2, 1: 0.2}.
+We use the preset splits.
+[Continuous Weighted Condition] Using top-k=auto
+[Continuous Condition] N=2277, k=10, Sparsity=0.004
+[Continuous Condition] λ_min=0.000010, λ_max=1.542470
+[Band-Gating] L_cond computed: λ_max=1.5427
+generating subgraphs....
+[Band-Gating] Enabled with K=3, alpha_high_max=None
+[Confidence-EMA] Enabled with tau=0.9, warmup=10
+Traceback (most recent call last):
+  File "/home/h2tae/wkspace/GraphControl/graphcontrol.py", line 362, in <module>
+    main(config)
+  File "/home/h2tae/wkspace/GraphControl/graphcontrol.py", line 282, in main
+    best_acc, epoch_logs = finetune(config, model, train_loader, device, x_sim, test_loader, L_cond_full, lambda_max, full_x_orig)
+  File "/home/h2tae/wkspace/GraphControl/graphcontrol.py", line 63, in finetune
+    criterion = torch.nn.CrossEntropyLoss()
+UnboundLocalError: local variable 'torch' referenced before assignment

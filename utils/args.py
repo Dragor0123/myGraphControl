@@ -32,7 +32,34 @@ class Arguments:
         self.parser.add_argument('--adaptive_threshold', action='store_true', help="use adaptive threshold based on dataset homophily")
         self.parser.add_argument('--continuous', action='store_true', help="use continuous weighted condition graph (no thresholding)")
         self.parser.add_argument('--topk', type=int, help="top-k neighbors for continuous condition (default: 0.5*log(N))", default=None)
-        self.parser.add_argument('--num_dim', type=int, help="the number of replaced node attributes", default=32)     
+        self.parser.add_argument('--num_dim', type=int, help="the number of replaced node attributes", default=32)
+
+        # Module 2: Band-Gating
+        self.parser.add_argument('--band_gate', action='store_true', help="use Chebyshev band-gating")
+        self.parser.add_argument('--cheb_k', type=int, default=3, help="Chebyshev polynomial order")
+        self.parser.add_argument('--alpha_high_max', type=float, default=None, help="cap high-band gate (e.g., 0.5 for heterophily)")
+
+        # Module 3: Confidence-Aware Injection
+        self.parser.add_argument('--confidence', type=str, default='none', choices=['none', 'knn', 'ema'],
+                                help="confidence mode: none, knn (supervised), ema (few-shot)")
+        self.parser.add_argument('--conf_k', type=int, default=10, help="k for kNN confidence")
+        self.parser.add_argument('--conf_tau', type=float, default=0.9, help="EMA tau for confidence")
+        self.parser.add_argument('--conf_warmup', type=int, default=10, help="confidence warm-up epochs")
+
+        # Module 4: LoRA/Trust-Region Tuning
+        self.parser.add_argument('--lora', action='store_true', help="use LoRA for trust-region tuning")
+        self.parser.add_argument('--lora_rank', type=int, default=4, help="LoRA rank")
+        self.parser.add_argument('--lora_alpha', type=float, default=1.0, help="LoRA alpha scaling factor")
+        self.parser.add_argument('--lora_dropout', type=float, default=0.05, help="LoRA dropout")
+        self.parser.add_argument('--lora_layers', type=str, default='all', help="LoRA target layers (e.g., '3,4' or 'all')")
+        self.parser.add_argument('--phase1_epochs', type=int, default=80, help="Phase-1 epochs (freeze base)")
+        self.parser.add_argument('--phase2_epochs', type=int, default=60, help="Phase-2 epochs (enable LoRA)")
+
+        # Module 5: Losses
+        self.parser.add_argument('--cons_w', type=float, default=0.1, help="consistency loss weight")
+        self.parser.add_argument('--spec_w', type=float, default=1e-3, help="spectral alignment loss weight")
+        self.parser.add_argument('--lora_w', type=float, default=1e-4, help="LoRA regularization weight")
+
         # self.parser.add_argument('--ad_aug', action='store_true', help="adversarial augmentation")
         self.parser.add_argument('--restart', type=float, help="the restart ratio of random walking", default=0.3)
         self.parser.add_argument('--walk_steps', type=int, help="the number of random walk's steps", default=256)
