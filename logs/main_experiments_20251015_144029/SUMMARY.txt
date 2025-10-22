@@ -1,0 +1,28 @@
+Spec-Control Main Experiments - Summary
+=========================================
+Timestamp: 20251015_144029
+Total time: 2h 39m
+
+Configuration:
+  - Seeds: 0,1,2,3,4
+  - Epochs: Phase-1 (80) + Phase-2 (60) = 140
+  - Modules: Continuous + Band-Gating + Confidence-EMA + LoRA
+  - Loss weights: λ_cons=0.1, λ_spec=1e-3, λ_lora=1e-4
+
+Results:
+=========================================
+chameleon: # final_acc: 0.4636±0.0087
+squirrel: # final_acc: 0.3274±0.0092
+photo: # final_acc: 0.8327±0.0109
+cora_ml: # final_acc: 0.6286±0.0197
+dblp: # final_acc: 0.8113±0.0016
+actor: # final_acc: 0.2546±0.0057
+
+Log files:
+==========================================
+-rw-rw-r-- 1 h2tae h2tae  70K Oct 15 16:14 logs/main_experiments_20251015_144029/actor.log
+-rw-rw-r-- 1 h2tae h2tae 144K Oct 15 15:48 logs/main_experiments_20251015_144029/chameleon.log
+-rw-rw-r-- 1 h2tae h2tae 175K Oct 15 15:44 logs/main_experiments_20251015_144029/cora_ml.log
+-rw-rw-r-- 1 h2tae h2tae  99K Oct 15 16:40 logs/main_experiments_20251015_144029/dblp.log
+-rw-rw-r-- 1 h2tae h2tae 176K Oct 15 17:19 logs/main_experiments_20251015_144029/photo.log
+-rw-rw-r-- 1 h2tae h2tae 113K Oct 15 16:54 logs/main_experiments_20251015_144029/squirrel.log

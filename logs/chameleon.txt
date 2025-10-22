@@ -1,0 +1,29 @@
+[Module 5] SpecControlLoss enabled: λ_cons=0.1, λ_spec=0.001, λ_lora=0.0
+ 29%|███████████████████▏                                              | 29/100 [01:14<03:03,  2.58s/it, Epoch=27, Loss=1.2481, Acc=0 87%|█████████████████████████████████████████████████████████▍        | 87/100 [03:46<00:33,  2.60s/it, Epoch=87, Loss=0.6556, Acc=0.3969, α_L=0.084, α_M=0.111, α_H=0.152, Spec/Cls=5.816, RMS_H/L=2.91]
+
+Seed: 0, Best Accuracy: 0.4518
+generating subgraphs....
+[Band-Gating] Enabled with K=3, norm=post-agg (U = LN(Σ α_b U_b)), alpha_high_max=None
+[Module 5] SpecControlLoss enabled: λ_cons=0.1, λ_spec=0.001, λ_lora=0.0
+100%|█████████████████████████████████████████████████████████████████| 100/100 [04:25<00:00,  2.65s/it, Epoch=99, Loss=0.5941, Acc=0.4167, α_L=0.077, α_M=0.111, α_H=0.161, Spec/Cls=5.994, RMS_H/L=2.95]
+
+Seed: 1, Best Accuracy: 0.4474
+generating subgraphs....
+[Band-Gating] Enabled with K=3, norm=post-agg (U = LN(Σ α_b U_b)), alpha_high_max=None
+[Module 5] SpecControlLoss enabled: λ_cons=0.1, λ_spec=0.001, λ_lora=0.0
+100%|█████████████████████████████████████████████████████████████████| 100/100 [04:22<00:00,  2.62s/it, Epoch=99, Loss=0.6165, Acc=0.4781, α_L=0.076, α_M=0.105, α_H=0.169, Spec/Cls=5.547, RMS_H/L=2.94]
+
+Seed: 2, Best Accuracy: 0.4781
+generating subgraphs....
+[Band-Gating] Enabled with K=3, norm=post-agg (U = LN(Σ α_b U_b)), alpha_high_max=None
+[Module 5] SpecControlLoss enabled: λ_cons=0.1, λ_spec=0.001, λ_lora=0.0
+100%|█████████████████████████████████████████████████████████████████| 100/100 [04:26<00:00,  2.66s/it, Epoch=99, Loss=0.5095, Acc=0.4254, α_L=0.079, α_M=0.112, α_H=0.160, Spec/Cls=6.752, RMS_H/L=2.99]
+
+Seed: 3, Best Accuracy: 0.4474
+generating subgraphs....
+[Band-Gating] Enabled with K=3, norm=post-agg (U = LN(Σ α_b U_b)), alpha_high_max=None
+[Module 5] SpecControlLoss enabled: λ_cons=0.1, λ_spec=0.001, λ_lora=0.0
+100%|█████████████████████████████████████████████████████████████████| 100/100 [04:23<00:00,  2.64s/it, Epoch=99, Loss=0.6571, Acc=0.4408, α_L=0.078, α_M=0.114, α_H=0.159, Spec/Cls=5.709, RMS_H/L=2.97]
+
+Seed: 4, Best Accuracy: 0.4583
+# final_acc: 0.4566±0.0115

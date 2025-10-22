@@ -32,18 +32,18 @@ def scale_laplacian(L, lambda_max=None):
     device = L.device
 
     # L_scaled = (2/λ_max) * L - I
-    I = torch.eye(N, device=device)
-
     if L.is_sparse:
-        # Sparse path
-        L_scaled = (2.0 / lambda_max) * L
-        L_scaled = L_scaled - torch.sparse_coo_tensor(
-            I.nonzero().t(),
+        # Sparse path: 바로 sparse identity matrix 생성 (dense I 생성 X)
+        idx = torch.arange(N, device=device)
+        I_sparse = torch.sparse_coo_tensor(
+            torch.vstack([idx, idx]),
             torch.ones(N, device=device),
-            size=(N, N)
+            (N, N)
         ).coalesce()
+        L_scaled = (2.0 / lambda_max) * L - I_sparse
     else:
         # Dense path
+        I = torch.eye(N, device=device)
         L_scaled = (2.0 / lambda_max) * L - I
 
     return L_scaled
@@ -143,20 +143,29 @@ class BandGatingFilter(nn.Module):
     Band-gating with learnable gates for low/mid/high frequency bands
 
     Usage:
-        filter = BandGatingFilter(hidden_dim=128, cheb_k=3)
-        U_gated = filter(L_cond, H, lambda_max=2.0)
+        filter = BandGatingFilter(hidden_dim=128, cheb_k=3, norm_per_band=False)
+        U_gated, alphas, band_stats = filter(L_cond, H, lambda_max=2.0)
     """
 
-    def __init__(self, hidden_dim, cheb_k=3, init_logit=-2.0):
+    def __init__(self, hidden_dim, cheb_k=3, init_logit=-2.0, norm_per_band=False):
         super().__init__()
         self.hidden_dim = hidden_dim
         self.cheb_k = cheb_k
+        self.norm_per_band = norm_per_band
 
         # Learnable band gates (init to sigmoid(-2) ≈ 0.12)
         self.band_logits = nn.Parameter(torch.tensor([init_logit, init_logit, init_logit]))
 
-        # Layer normalization before Zero-MLP
-        self.layer_norm = nn.LayerNorm(hidden_dim)
+        # Layer normalization
+        if norm_per_band:
+            # Per-band normalization: U = Σ α_b LN(U_b)
+            self.layer_norm_low = nn.LayerNorm(hidden_dim)
+            self.layer_norm_mid = nn.LayerNorm(hidden_dim)
+            self.layer_norm_high = nn.LayerNorm(hidden_dim)
+            self.layer_norm = None  # Not used in per-band mode
+        else:
+            # Post-aggregation normalization (default): U = LN(Σ α_b U_b)
+            self.layer_norm = nn.LayerNorm(hidden_dim)
 
         # Register Chebyshev coefficients as buffers (not trainable)
         self.register_buffer('cheb_low', get_cheb_coeffs('low', K=cheb_k))
@@ -176,6 +185,7 @@ class BandGatingFilter(nn.Module):
         Returns:
             U_gated: Band-gated features [N, d]
             alphas: Band gate values [3] (for logging)
+            band_stats: Dict with RMS and variance per band (for monitoring)
         """
         # Scale Laplacian
         L_scaled = scale_laplacian(L_cond, lambda_max)
@@ -185,6 +195,26 @@ class BandGatingFilter(nn.Module):
         U_mid = chebyshev_recurrence(L_scaled, H, self.cheb_mid, K=self.cheb_k)
         U_high = chebyshev_recurrence(L_scaled, H, self.cheb_high, K=self.cheb_k)
 
+        # Compute band statistics (for monitoring high-freq explosion)
+        with torch.no_grad():
+            rms_low = torch.sqrt(torch.mean(U_low ** 2)).item()
+            rms_mid = torch.sqrt(torch.mean(U_mid ** 2)).item()
+            rms_high = torch.sqrt(torch.mean(U_high ** 2)).item()
+
+            var_low = torch.var(U_low).item()
+            var_mid = torch.var(U_mid).item()
+            var_high = torch.var(U_high).item()
+
+        band_stats = {
+            'rms_low': rms_low,
+            'rms_mid': rms_mid,
+            'rms_high': rms_high,
+            'var_low': var_low,
+            'var_mid': var_mid,
+            'var_high': var_high,
+            'rms_ratio_high_low': rms_high / (rms_low + 1e-8),  # High/Low ratio for explosion detection
+        }
+
         # Learnable gates (sigmoid for [0, 1])
         alphas = torch.sigmoid(self.band_logits)
 
@@ -193,13 +223,20 @@ class BandGatingFilter(nn.Module):
             alphas = alphas.clone()  # avoid in-place op
             alphas[2] = torch.clamp(alphas[2], max=alpha_high_max)
 
-        # Weighted sum
-        U_gated = alphas[0] * U_low + alphas[1] * U_mid + alphas[2] * U_high
+        # Weighted sum with optional per-band normalization
+        if self.norm_per_band:
+            # Per-band normalization: U = Σ α_b LN(U_b)
+            # This mitigates inter-band scale bias
+            U_low_norm = self.layer_norm_low(U_low)
+            U_mid_norm = self.layer_norm_mid(U_mid)
+            U_high_norm = self.layer_norm_high(U_high)
+            U_norm = alphas[0] * U_low_norm + alphas[1] * U_mid_norm + alphas[2] * U_high_norm
+        else:
+            # Post-aggregation normalization (default): U = LN(Σ α_b U_b)
+            U_gated = alphas[0] * U_low + alphas[1] * U_mid + alphas[2] * U_high
+            U_norm = self.layer_norm(U_gated)
 
-        # Normalize before Zero-MLP
-        U_norm = self.layer_norm(U_gated)
-
-        return U_norm, alphas
+        return U_norm, alphas, band_stats
 
 
 # Sanity check

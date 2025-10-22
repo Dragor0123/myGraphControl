@@ -28,6 +28,7 @@ class GCC_GraphControl(nn.Module):
         self.use_band_gate = kwargs.pop('band_gate', False)
         cheb_k = kwargs.pop('cheb_k', 3)
         self.alpha_high_max = kwargs.pop('alpha_high_max', None)
+        norm_per_band = kwargs.pop('norm_per_band', False)
 
         # Module 3: Confidence
         self.confidence_mode = kwargs.pop('confidence', 'none')
@@ -54,8 +55,9 @@ class GCC_GraphControl(nn.Module):
 
         # Band-gating (Module 2)
         if self.use_band_gate:
-            self.band_filter = BandGatingFilter(hidden_dim=hidden_size, cheb_k=cheb_k)
-            print(f"[Band-Gating] Enabled with K={cheb_k}, alpha_high_max={self.alpha_high_max}")
+            self.band_filter = BandGatingFilter(hidden_dim=hidden_size, cheb_k=cheb_k, norm_per_band=norm_per_band)
+            norm_mode = "per-band (U = Σ α_b LN(U_b))" if norm_per_band else "post-agg (U = LN(Σ α_b U_b))"
+            print(f"[Band-Gating] Enabled with K={cheb_k}, norm={norm_mode}, alpha_high_max={self.alpha_high_max}")
 
         # Confidence (Module 3)
         if self.confidence_mode == 'ema':
@@ -110,6 +112,7 @@ class GCC_GraphControl(nn.Module):
         """
         alphas = None  # Default return
         mean_confidence = None
+        band_stats = None  # For band-gating statistics
 
         if frozen:
             with torch.no_grad():
@@ -127,7 +130,7 @@ class GCC_GraphControl(nn.Module):
                 )
 
                 # Apply band-gating to node embeddings [N_sub, hidden]
-                node_h_gated, alphas = self.band_filter(
+                node_h_gated, alphas, band_stats = self.band_filter(
                     L_cond_subgraph,
                     node_h,
                     lambda_max=lambda_max,
@@ -188,9 +191,9 @@ class GCC_GraphControl(nn.Module):
             )
 
             # Return predictions + node embeddings as tuple
-            return Z_base, Z_control, node_h_base, node_h_control, alphas, mean_confidence
+            return Z_base, Z_control, node_h_base, node_h_control, alphas, mean_confidence, band_stats
 
         logits = self.linear_classifier(out)
 
-        # Return tuple (logits, alphas, mean_confidence)
-        return logits, alphas, mean_confidence
+        # Return tuple (logits, alphas, mean_confidence, band_stats)
+        return logits, alphas, mean_confidence, band_stats

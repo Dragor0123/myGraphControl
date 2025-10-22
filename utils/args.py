@@ -38,6 +38,7 @@ class Arguments:
         self.parser.add_argument('--band_gate', action='store_true', help="use Chebyshev band-gating")
         self.parser.add_argument('--cheb_k', type=int, default=3, help="Chebyshev polynomial order")
         self.parser.add_argument('--alpha_high_max', type=float, default=None, help="cap high-band gate (e.g., 0.5 for heterophily)")
+        self.parser.add_argument('--norm_per_band', action='store_true', help="normalize each band before aggregation (U = Σ α_b LN(U_b))")
 
         # Module 3: Confidence-Aware Injection
         self.parser.add_argument('--confidence', type=str, default='none', choices=['none', 'knn', 'ema'],

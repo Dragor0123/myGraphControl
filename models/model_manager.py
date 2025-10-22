@@ -36,6 +36,8 @@ def load_model(input_dim: int, output_dim: int, config, num_nodes=1000):
             model_kwargs['cheb_k'] = config.cheb_k
         if hasattr(config, 'alpha_high_max'):
             model_kwargs['alpha_high_max'] = config.alpha_high_max
+        if hasattr(config, 'norm_per_band'):
+            model_kwargs['norm_per_band'] = config.norm_per_band
 
         # Module 3: Confidence
         if hasattr(config, 'confidence'):

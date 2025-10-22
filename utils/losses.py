@@ -30,25 +30,31 @@ class SpecControlLoss(nn.Module):
         self,
         lambda_cons=0.1,
         lambda_spec=1e-3,
+        lambda_lora=1e-4,
         ema_tau=0.9,
         enable_cons=True,
         enable_spec=True,
+        enable_lora=True,
     ):
         """
         Args:
             lambda_cons: Consistency loss weight (default: 0.1)
             lambda_spec: Spectral alignment loss weight (default: 1e-3)
+            lambda_lora: LoRA regularization weight (default: 1e-4)
             ema_tau: EMA momentum for band energies (default: 0.9)
             enable_cons: Enable consistency loss (default: True)
             enable_spec: Enable spectral loss (default: True)
+            enable_lora: Enable LoRA regularization (default: True)
         """
         super(SpecControlLoss, self).__init__()
 
         self.lambda_cons = lambda_cons
         self.lambda_spec = lambda_spec
+        self.lambda_lora = lambda_lora
         self.ema_tau = ema_tau
         self.enable_cons = enable_cons
         self.enable_spec = enable_spec
+        self.enable_lora = enable_lora
 
         # EMA for band energies (initialize on first forward)
         self.register_buffer('E_ema_base', None)
@@ -158,7 +164,7 @@ class SpecControlLoss(nn.Module):
 
         return loss, E_dict
 
-    def forward(self, cls_loss, Z_base, Z_control, L_base=None, L_cond=None, band_filters=None, lambda_max=None):
+    def forward(self, cls_loss, Z_base, Z_control, L_base=None, L_cond=None, band_filters=None, lambda_max=None, model=None):
         """
         Compute composite loss.
 
@@ -170,6 +176,7 @@ class SpecControlLoss(nn.Module):
             L_cond: Condition Laplacian [N, N] (optional, for spectral loss)
             band_filters: Dict with band coefficients (optional, for spectral loss)
             lambda_max: Max eigenvalue (optional, for spectral loss)
+            model: Model instance (optional, for LoRA regularization)
 
         Returns:
             total_loss: Scalar tensor
@@ -207,6 +214,15 @@ class SpecControlLoss(nn.Module):
                 loss_dict['spec_cls_ratio'] = (L_spec / cls_loss).item()
         else:
             loss_dict['spec'] = 0.0
+
+        # LoRA regularization (Issue 3: unified into composite loss)
+        if self.enable_lora and self.lambda_lora > 0 and model is not None:
+            from models.lora_utils import collect_lora_regularization
+            L_lora = collect_lora_regularization(model)
+            total_loss = total_loss + self.lambda_lora * L_lora
+            loss_dict['lora'] = L_lora.item()
+        else:
+            loss_dict['lora'] = 0.0
 
         # Total loss
         loss_dict['total'] = total_loss.item()

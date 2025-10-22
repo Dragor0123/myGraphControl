@@ -91,11 +91,13 @@ def finetune(config, model, train_loader, device, full_x_sim, test_loader, L_con
         spec_criterion = SpecControlLoss(
             lambda_cons=config.cons_w,
             lambda_spec=config.spec_w,
+            lambda_lora=config.lora_w if config.lora else 0.0,
             ema_tau=0.9,
             enable_cons=(config.cons_w > 0),
-            enable_spec=(config.spec_w > 0)
+            enable_spec=(config.spec_w > 0),
+            enable_lora=config.lora
         )
-        print(f"[Module 5] SpecControlLoss enabled: λ_cons={config.cons_w}, λ_spec={config.spec_w}")
+        print(f"[Module 5] SpecControlLoss enabled: λ_cons={config.cons_w}, λ_spec={config.spec_w}, λ_lora={config.lora_w if config.lora else 0.0}")
     else:
         spec_criterion = None
 
@@ -131,6 +133,7 @@ def finetune(config, model, train_loader, device, full_x_sim, test_loader, L_con
         epoch_cons_loss = 0.0
         epoch_cls_loss = 0.0
         epoch_spec_cls_ratio = []
+        epoch_band_stats = {'rms_low': [], 'rms_mid': [], 'rms_high': [], 'rms_ratio_high_low': []}
         batch_count = 0
 
         for data in train_loader:
@@ -189,7 +192,7 @@ def finetune(config, model, train_loader, device, full_x_sim, test_loader, L_con
                     frozen=True,
                     return_base_control=True
                 )
-                Z_base, Z_control, node_h_base, node_h_control, alphas, mean_conf = returns
+                Z_base, Z_control, node_h_base, node_h_control, alphas, mean_conf, band_stats = returns
 
                 # Compute classification loss
                 cls_loss = criterion(Z_control, data.y)
@@ -211,11 +214,12 @@ def finetune(config, model, train_loader, device, full_x_sim, test_loader, L_con
                 loss, loss_dict = spec_criterion(
                     cls_loss, node_h_base, node_h_control,
                     L_base, L_cond_sub,
-                    band_filters, lambda_max
+                    band_filters, lambda_max,
+                    model=model
                 )
             else:
                 # Original path: simple classification loss
-                preds, alphas, mean_conf = model.forward_subgraph(
+                preds, alphas, mean_conf, band_stats = model.forward_subgraph(
                     x, x_sim, data.edge_index, data.batch, data.root_n_id,
                     L_cond_subgraph=L_cond_sub, lambda_max=lambda_max,
                     labels=data.y, epoch=epoch,
@@ -223,8 +227,9 @@ def finetune(config, model, train_loader, device, full_x_sim, test_loader, L_con
                 )
                 loss = criterion(preds, data.y)
 
-            # Add LoRA regularization if enabled and in Phase-2
-            if config.lora and epoch >= config.phase1_epochs:
+            # Add LoRA regularization if enabled and in Phase-2 (only when spec_criterion is not used)
+            # When spec_criterion is used, LoRA reg is handled internally in SpecControlLoss
+            if config.lora and epoch >= config.phase1_epochs and spec_criterion is None:
                 lora_reg = collect_lora_regularization(model)
                 loss = loss + config.lora_w * lora_reg
                 epoch_lora_reg += lora_reg.item() if isinstance(lora_reg, torch.Tensor) else lora_reg
@@ -243,8 +248,16 @@ def finetune(config, model, train_loader, device, full_x_sim, test_loader, L_con
                 epoch_spec_loss += loss_dict.get('spec', 0.0)
                 epoch_cons_loss += loss_dict.get('cons', 0.0)
                 epoch_cls_loss += loss_dict.get('cls', 0.0)
+                epoch_lora_reg += loss_dict.get('lora', 0.0)  # Track LoRA reg from composite loss
                 if 'spec_cls_ratio' in loss_dict:
                     epoch_spec_cls_ratio.append(loss_dict['spec_cls_ratio'])
+
+            # Track band statistics if available
+            if band_stats is not None:
+                epoch_band_stats['rms_low'].append(band_stats.get('rms_low', 0.0))
+                epoch_band_stats['rms_mid'].append(band_stats.get('rms_mid', 0.0))
+                epoch_band_stats['rms_high'].append(band_stats.get('rms_high', 0.0))
+                epoch_band_stats['rms_ratio_high_low'].append(band_stats.get('rms_ratio_high_low', 1.0))
 
             # Log alphas from first few batches
             if alphas is not None and epoch == 0 and len(alpha_log) < 10:
@@ -258,6 +271,13 @@ def finetune(config, model, train_loader, device, full_x_sim, test_loader, L_con
         avg_cons_loss = epoch_cons_loss / batch_count if batch_count > 0 else 0.0
         avg_cls_loss = epoch_cls_loss / batch_count if batch_count > 0 else 0.0
         avg_spec_cls_ratio = np.mean(epoch_spec_cls_ratio) if epoch_spec_cls_ratio else 0.0
+
+        # Compute band statistics averages
+        avg_rms_low = np.mean(epoch_band_stats['rms_low']) if epoch_band_stats['rms_low'] else None
+        avg_rms_mid = np.mean(epoch_band_stats['rms_mid']) if epoch_band_stats['rms_mid'] else None
+        avg_rms_high = np.mean(epoch_band_stats['rms_high']) if epoch_band_stats['rms_high'] else None
+        avg_rms_ratio = np.mean(epoch_band_stats['rms_ratio_high_low']) if epoch_band_stats['rms_ratio_high_low'] else None
+
         loss_log.append(avg_loss)
 
         if epoch % eval_steps == 0:
@@ -287,6 +307,10 @@ def finetune(config, model, train_loader, device, full_x_sim, test_loader, L_con
                 'cons_loss': avg_cons_loss if spec_criterion is not None else None,
                 'cls_loss': avg_cls_loss if spec_criterion is not None else None,
                 'spec_cls_ratio': avg_spec_cls_ratio if spec_criterion is not None else None,
+                'rms_low': avg_rms_low,
+                'rms_mid': avg_rms_mid,
+                'rms_high': avg_rms_high,
+                'rms_ratio_high_low': avg_rms_ratio,
             }
             epoch_logs.append(log_entry)
 
@@ -301,6 +325,8 @@ def finetune(config, model, train_loader, device, full_x_sim, test_loader, L_con
                 postfix["LoRA"] = f"{avg_lora_reg:.2e}"
             if spec_criterion is not None and avg_spec_cls_ratio > 0:
                 postfix["Spec/Cls"] = f"{avg_spec_cls_ratio:.3f}"
+            if avg_rms_ratio is not None:
+                postfix["RMS_H/L"] = f"{avg_rms_ratio:.2f}"  # High-freq explosion detector
             process_bar.set_postfix(postfix)
             if best_acc < acc:
                 best_acc = acc
@@ -414,15 +440,26 @@ def main(config):
 
         # Print detailed epoch logs for analysis
         if len(config.seeds) == 1:  # Only print detailed logs for single seed runs
-            print("\n" + "="*90)
+            print("\n" + "="*120)
             print("DETAILED EPOCH LOGS")
-            print("="*90)
-            if config.lora:
+            print("="*120)
+
+            # Check if band statistics are available
+            has_band_stats = any(log.get('rms_low') is not None for log in epoch_logs)
+
+            if config.lora and has_band_stats:
+                print(f"{'Epoch':<8} {'Phase':<8} {'Loss':<10} {'Accuracy':<10} {'α_L':<8} {'α_M':<8} {'α_H':<8} {'Conf':<8} {'RMS_L':<8} {'RMS_M':<8} {'RMS_H':<8} {'H/L':<8} {'LoRA':<10}")
+                print("-"*120)
+            elif config.lora:
                 print(f"{'Epoch':<8} {'Phase':<8} {'Loss':<10} {'Accuracy':<10} {'α_L':<8} {'α_M':<8} {'α_H':<8} {'Conf':<8} {'LoRA_Reg':<10}")
                 print("-"*90)
+            elif has_band_stats:
+                print(f"{'Epoch':<8} {'Loss':<10} {'Accuracy':<10} {'α_L':<8} {'α_M':<8} {'α_H':<8} {'Conf':<8} {'RMS_L':<8} {'RMS_M':<8} {'RMS_H':<8} {'H/L':<8}")
+                print("-"*110)
             else:
                 print(f"{'Epoch':<8} {'Loss':<10} {'Accuracy':<10} {'α_L':<8} {'α_M':<8} {'α_H':<8} {'Conf':<8}")
                 print("-"*80)
+
             for log in epoch_logs:
                 epoch = log['epoch']
                 phase = log.get('phase', '')
@@ -434,11 +471,27 @@ def main(config):
                 conf = log['mean_conf'] if log['mean_conf'] is not None else 0.0
                 lora_reg = log.get('lora_reg', 0.0) if log.get('lora_reg') is not None else 0.0
 
-                if config.lora:
+                rms_l = log.get('rms_low', 0.0) if log.get('rms_low') is not None else 0.0
+                rms_m = log.get('rms_mid', 0.0) if log.get('rms_mid') is not None else 0.0
+                rms_h = log.get('rms_high', 0.0) if log.get('rms_high') is not None else 0.0
+                rms_ratio = log.get('rms_ratio_high_low', 0.0) if log.get('rms_ratio_high_low') is not None else 0.0
+
+                if config.lora and has_band_stats:
+                    print(f"{epoch:<8} {phase:<8} {loss:<10.4f} {acc:<10.4f} {a_l:<8.4f} {a_m:<8.4f} {a_h:<8.4f} {conf:<8.4f} {rms_l:<8.4f} {rms_m:<8.4f} {rms_h:<8.4f} {rms_ratio:<8.2f} {lora_reg:<10.4e}")
+                elif config.lora:
                     print(f"{epoch:<8} {phase:<8} {loss:<10.4f} {acc:<10.4f} {a_l:<8.4f} {a_m:<8.4f} {a_h:<8.4f} {conf:<8.4f} {lora_reg:<10.4e}")
+                elif has_band_stats:
+                    print(f"{epoch:<8} {loss:<10.4f} {acc:<10.4f} {a_l:<8.4f} {a_m:<8.4f} {a_h:<8.4f} {conf:<8.4f} {rms_l:<8.4f} {rms_m:<8.4f} {rms_h:<8.4f} {rms_ratio:<8.2f}")
                 else:
                     print(f"{epoch:<8} {loss:<10.4f} {acc:<10.4f} {a_l:<8.4f} {a_m:<8.4f} {a_h:<8.4f} {conf:<8.4f}")
-            print("="*90 + "\n" if config.lora else "="*80 + "\n")
+
+            # Print separator line
+            if has_band_stats:
+                print("="*120 + "\n")
+            elif config.lora:
+                print("="*90 + "\n")
+            else:
+                print("="*80 + "\n")
 
     final_acc, final_acc_std = np.mean(acc_list), np.std(acc_list)
     print(f"# final_acc: {final_acc:.4f}±{final_acc_std:.4f}")
@@ -482,7 +535,7 @@ def eval_subgraph(config, model, test_loader, device, full_x_sim, L_cond_full=No
             L_cond_sub = torch.eye(N_sub, device=W_norm.device) - W_norm
             L_cond_sub = L_cond_sub + 1e-5 * torch.eye(N_sub, device=W_norm.device)
 
-        logits, alphas, mean_conf = model.forward_subgraph(
+        logits, alphas, mean_conf, band_stats = model.forward_subgraph(
             batch.x, x_sim, batch.edge_index, batch.batch, batch.root_n_id,
             L_cond_subgraph=L_cond_sub, lambda_max=lambda_max,
             labels=batch.y, epoch=epoch,

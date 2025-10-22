@@ -1,0 +1,76 @@
+● 📊 실험 결과 분석 리포트
+
+  1. 전체 결과 비교표
+
+  | Dataset   | A: Binary    | B: Module 1  | C: Full (1-5) | Δ(C-A)    | Δ(C-B)  | Homophily   |
+  |-----------|--------------|--------------|---------------|-----------|---------|-------------|
+  | Chameleon | 0.4118±0.032 | 0.4250±0.031 | 0.4636±0.009  | +5.18% ✅  | +3.86%  | 0.235 (het) |
+  | Squirrel  | 0.2665±0.013 | 0.3120±0.004 | 0.3274±0.009  | +6.09% ✅  | +1.54%  | 0.224 (het) |
+  | Photo     | 0.8952±0.006 | 0.9109±0.005 | 0.8327±0.018  | -6.25% ❌  | -7.82%  | 0.827 (hom) |
+  | Cora_ML   | 0.7961±0.008 | 0.8030±0.005 | 0.6286±0.020  | -16.75% ❌ | -17.44% | 0.789 (hom) |
+  | DBLP      | 0.8095±0.002 | 0.8119±0.002 | 0.8113±0.002  | +0.18% ≈  | -0.06%  | 0.828 (hom) |
+  | Actor     | 0.2671±0.007 | 0.2589±0.008 | 0.2546±0.006  | -1.25% ⚠️ | -0.43%  | 0.219 (het) |
+
+  범례:
+  - A: GraphControl 원본 (binary threshold)
+  - B: Module 1만 (continuous soft-kernel)
+  - C: Full Spec-Control (Module 1-5: Band-Gating + Confidence + LoRA + Losses)
+
+  ---
+  2. Success Criteria 검증 (CLAUDE.md Section 12)
+
+  | Criterion   | Target              | Actual                            | Status |
+  |-------------|---------------------|-----------------------------------|--------|
+  | Minimum Bar | 6개 중 5개 초과 (p<0.05) | 2개 성공 + 1개 유지 = 50%               | ❌ FAIL |
+  | Target      | Heterophilic +5%    | Chameleon +5.18%, Squirrel +6.09% | ✅ PASS |
+  | Stretch     | Heterophilic +10%   | Max +6.09%                        | ❌ FAIL |
+
+  ---
+  3. 핵심 발견사항
+
+  ✅ 성공: Heterophilic 그래프
+
+  - Chameleon: +5.18% (0.412 → 0.464) - Module 2-5 기여도 +3.86%
+  - Squirrel: +6.09% (0.266 → 0.327) - Module 2-5 기여도 +1.54%
+  - 분석: Band-Gating + Confidence가 heterophilic 구조에 효과적
+  - 표준편차 감소: 0.032 → 0.009 (Chameleon), 0.013 → 0.009 (Squirrel) - 안정성 향상
+
+  ❌ 실패: Homophilic 그래프 (Critical Issue!)
+
+  - Photo: -6.25% (0.895 → 0.833)
+  - Cora_ML: -16.75% (0.796 → 0.629) - 재앙적 수준!
+  - 원인 추정:
+    a. Over-conditioning: Homophilic 그래프에서 이미 좋은 구조를 L_cond가 오히려 왜곡
+    b. High-frequency over-suppression: Low-band에 과도한 가중치 → 고차 정보 손실
+    c. LoRA overfitting: Phase-2에서 condition path에 과적합
+    d. Spectral loss mismatch: E_base vs E_cond alignment이 homophilic에서 역효과
+
+  ≈ 중립: DBLP
+
+  - DBLP: +0.18% (0.810 → 0.811) - 거의 변화 없음
+  - Module 2-5가 영향을 거의 주지 않음 (Module 1 수준 유지)
+
+  ⚠️ 예상된 실패: Actor
+
+  - Actor: -1.25% (0.267 → 0.255)
+  - CLAUDE.md Section 6 playbook 적용 필요 (RBF kernel, z-score norm 등)
+
+  ---
+  4. Module-Level Ablation 분석
+
+  Module 1 (Soft-Kernel) 기여도:
+  - Chameleon: +1.32% (0.412 → 0.425)
+  - Squirrel: +4.55% (0.266 → 0.312) ✅ 가장 큰 기여
+  - Photo: +1.57% (0.895 → 0.911)
+  - Cora_ML: +0.69% (0.796 → 0.803)
+
+  Module 2-5 (Band + Conf + LoRA + Loss) 누적 기여도:
+  - Chameleon: +3.86% (0.425 → 0.464) ✅ 긍정적
+  - Squirrel: +1.54% (0.312 → 0.327) ✅ 긍정적
+  - Photo: -7.82% (0.911 → 0.833) ❌ 심각한 역효과
+  - Cora_ML: -17.44% (0.803 → 0.629) ❌ 재앙적 역효과
+  - DBLP: -0.06% (거의 무영향)
+
+  결론: Module 2-5는 heterophilic 전용으로 작동, homophilic에서는 유해함.
+
+  ---

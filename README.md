@@ -64,6 +64,11 @@ CUDA_VISIBLE_DEVICES=0 python graphcontrol.py --dataset Hindex --epochs 100 --lr
 ```
 More details and explanations are in `utils/args.py`
 
+CUDA_VISIBLE_DEVICES=0 python graphcontrol.py --dataset Photo --continuous --band_gate --epochs 100 --seeds 0 1 2 3 4
+CUDA_VISIBLE_DEVICES=1 python graphcontrol.py --dataset Squirrel --continuous --band_gate --epochs 100 --seeds 0 1 2 3 4
+CUDA_VISIBLE_DEVICES=2 python graphcontrol.py --dataset Actor --continuous --band_gate --epochs 100 --seeds 0 1 2 3 4
+
+
 -----
   python graphcontrol.py --dataset Chameleon --seeds 0 1 2 3 4 \
     --continuous --topk auto \

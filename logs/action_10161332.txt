@@ -1,0 +1,108 @@
+  5. 권장 조치사항
+
+  🚨 긴급 (Critical):
+
+  Option 1: Dataset-Adaptive Gating (권장)
+  # Homophily 측정 후 Module 2-5 자동 비활성화
+  if homophily_ratio > 0.7:  # Photo, Cora_ML, DBLP
+      config.band_gate = False
+      config.confidence = 'none'
+      config.lora = False
+      config.spec_w = 0.0
+      # Module 1만 사용 (continuous soft-kernel)
+
+  Option 2: Homophilic-Specific Tuning
+  - High-band 가중치 증가: --alpha_high_min 0.3 (현재 low-band 편향 의심)
+  - Spectral loss 비활성화: --spec_w 0.0
+  - LoRA rank 감소: --lora_rank 2 (overfitting 방지)
+  - Consistency weight 증가: --cons_w 0.3 (base anchor 강화)
+
+  📋 추가 진단 실험 (2-3시간):
+
+  # Diagnosis 1: Module 2-5 개별 비활성화 (Cora_ML)
+  # A. Module 1만
+  python graphcontrol.py --dataset Cora_ML --seeds 0 1 2 --continuous --epochs 100
+
+  # B. Module 1+2 (Band-Gating만)
+  python graphcontrol.py --dataset Cora_ML --seeds 0 1 2 \
+    --continuous --band_gate --epochs 100
+
+  # C. Module 1+2+3 (Confidence 추가)
+  python graphcontrol.py --dataset Cora_ML --seeds 0 1 2 \
+    --continuous --band_gate --confidence ema --epochs 100
+
+  # D. Module 1+2+3+4 (LoRA 추가, spectral loss 제외)
+  python graphcontrol.py --dataset Cora_ML --seeds 0 1 2 \
+    --continuous --band_gate --confidence ema --lora \
+    --phase1_epochs 50 --phase2_epochs 50 --spec_w 0.0 --epochs 100
+
+  # 어느 단계에서 성능이 무너지는지 확인
+
+  # Diagnosis 2: Band alpha 로깅 확인 (Photo)
+  # 로그에서 alpha_low/mid/high 값 추출
+  grep "α_L" logs/main_experiments_*/photo.log | tail -20
+  grep "α_L" logs/main_experiments_*/cora_ml.log | tail -20
+
+  # 예상: alpha_low >> alpha_high (low-band 과다 선호 의심)
+
+  ---
+  6. 로그 상세 분석 필요
+
+  다음 로그를 확인해서 원인을 파악해야 합니다:
+
+● Bash(tail -100 logs/main_experiments_20251015_144029/cora_ml.log | grep -E "(α_L|α_M|α_H|RMS_H/L|Phase|Epoch)")
+  ⎿  [Phase-1] Freezing base encoder, enabling condition path                                                                                                                                                  
+     [Phase-1] Parameter Statistics:
+  1%|          | 0/140 [00:05<?, ?it/s, Epoch=0, Loss=2.2016, Acc=0.1409, Phase=P1, α_L=0.119, α_M=0.119, α_H=0.119, Conf=0.564, Spec/Cls=2.625, RMS_H/L=2.66]
+     … +148 lines (ctrl+o to expand)
+
+● 좋습니다! Cora_ML 로그에서 중대한 문제를 발견했습니다.
+
+  🔍 Cora_ML 로그 분석 - 핵심 문제 발견!
+
+  1. Spec/Cls Ratio 폭주 (Critical!)
+
+  Epoch 0:   Spec/Cls = 2.625
+  Epoch 78:  Spec/Cls = 8.299 (Phase-1 끝)
+  Epoch 114: Spec/Cls = 12.992 (Phase-2)
+
+  CLAUDE.md Section 5.3 Target: Spec/Cls = 0.1~0.3현재: Spec/Cls = 13.0 → 40배 초과!
+
+  결론: Spectral loss가 classification loss를 완전히 압도하여, 모델이 accuracy가 아닌 spectral alignment에만 최적화됨.
+
+  2. Low-Band Weight 감소 (Homophilic에 역효과!)
+
+  Epoch 0:   α_L=0.119, α_M=0.119, α_H=0.119
+  Epoch 78:  α_L=0.115, α_M=0.135, α_H=0.116
+  Epoch 114: α_L=0.107, α_M=0.139, α_H=0.123
+
+  문제: Homophilic 그래프에서는 **low-band (smooth signal)**가 중요한데, α_L이 계속 감소하고 α_M (mid-band)만 증가.
+
+  3. Accuracy 패턴
+
+  Phase-1 peak: ~0.638 (Epoch 66)
+  Phase-2 end:   0.645 (Epoch 114)
+  Final test:    0.629 ← 저하!
+
+  Phase-2에서 LoRA가 condition path에 과적합, generalization 저하.
+
+  ---
+  🔧 즉시 적용 가능한 해결책
+
+  Solution 1: Spectral Loss Weight 급격 감소 (최우선!)
+
+  Homophilic 그래프에서는 λ_spec을 1e-3 → 1e-5 또는 0.0으로 변경:
+
+  # Cora_ML, Photo, DBLP: Spectral loss 비활성화
+  CUDA_VISIBLE_DEVICES=3 python graphcontrol.py --dataset Cora_ML --seeds 0 1 2 3 4 \
+    --continuous --band_gate --confidence ema --lora \
+    --phase1_epochs 80 --phase2_epochs 60 \
+    --cons_w 0.1 --spec_w 0.0 --lora_w 1e-4 \
+    --epochs 150
+
+  # 또는 극소값으로
+  --spec_w 1e-5
+
+  Solution 2: Dataset-Adaptive Config (권장)
+
+  Homophily 기반으로 자동 조정하는 스크립트를 작성하겠습니다:
