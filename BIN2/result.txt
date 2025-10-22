@@ -1,0 +1,64 @@
+  Eigenvalue Distribution Analysis 결과 요약
+
+  1. 전체 데이터셋 개요
+
+  | Dataset      | Homophily | Nodes | λ_max | Adaptive Cutoff (50% energy) |
+  |--------------|-----------|-------|-------|------------------------------|
+  | Heterophilic |           |       |       |                              |
+  | Chameleon    | 0.2350    | 2,277 | 1.543 | 1.1177                       |
+  | Squirrel     | 0.2239    | 5,201 | 1.555 | 1.1132                       |
+  | Actor        | 0.2188    | 7,600 | 1.901 | 1.0975                       |
+  | Homophilic   |           |       |       |                              |
+  | Cora_ML      | 0.7886    | 2,995 | 1.529 | 1.1824                       |
+  | Photo        | 0.8272    | 7,650 | 1.750 | 1.0595                       |
+
+  2. 핵심 발견사항
+
+  문제 1: Fixed 3-band cutoffs [0, 0.5], [0.5, 1.5], [1.5, 2.0]는 모든 데이터셋에서 실패
+
+  모든 그래프에서 에너지의 98-99%가 mid-band에 집중됨:
+
+  | Dataset   | Low [0, 0.5) | Mid [0.5, 1.5) | High [1.5, 2.0) |
+  |-----------|--------------|----------------|-----------------|
+  | Chameleon | 0.7%         | 98.8%          | 0.5%            |
+  | Squirrel  | 0.4%         | 99.5%          | 0.1%            |
+  | Cora_ML   | 0.8%         | 99.1%          | 0.1%            |
+  | Photo     | 0.0%         | 99.4%          | 0.5%            |
+  | Actor     | 0.5%         | 98.9%          | 0.6%            |
+
+  → Cora_ML -18.64% 성능 하락의 원인: Low-band가 0.8% 에너지만 가져서 의미 있는 학습 불가
+
+  문제 2: Fixed 2-band cutoff=1.0도 데이터셋별로 불균형
+
+  | Dataset      | Homophily | Low [0, 1.0) | High [1.0, 2.0) |
+  |--------------|-----------|--------------|-----------------|
+  | Heterophilic |           |              |                 |
+  | Chameleon    | 0.235     | 22.9%        | 77.1% ← High 편향 |
+  | Squirrel     | 0.224     | 29.1%        | 70.9% ← High 편향 |
+  | Actor        | 0.219     | 21.9%        | 78.1% ← High 편향 |
+  | Homophilic   |           |              |                 |
+  | Cora_ML      | 0.789     | 24.9%        | 75.1% ← High 편향 |
+  | Photo        | 0.827     | 35.5%        | 64.5% ← High 편향 |
+
+  → 모든 그래프가 High-band로 치우침 (64-78% energy)
+
+  해결책: Adaptive cutoff (50% energy 기준)
+
+  | Dataset   | Adaptive λ | Low energy | High energy |
+  |-----------|------------|------------|-------------|
+  | Chameleon | 1.118      | 50.0%      | 50.0% ✅     |
+  | Squirrel  | 1.113      | 50.0%      | 50.0% ✅     |
+  | Actor     | 1.098      | 50.0%      | 50.0% ✅     |
+  | Cora_ML   | 1.182      | 50.0%      | 50.0% ✅     |
+  | Photo     | 1.060      | 50.0%      | 50.0% ✅     |
+
+  3. 가설 검증 결과
+
+  원래 가설: "Homophilic → cutoff < 1.0, Heterophilic → cutoff ≈ 1.0"
+
+  실제 결과:
+  - Heterophilic: λ = 1.098-1.118 (예상보다 약간 높음)
+  - Homophilic: λ = 1.060-1.182 (예상과 다름 - Photo는 1.06으로 낮지만, Cora_ML은 1.18로 높음)
+
+  → Homophily와 adaptive cutoff 사이에 명확한 단조 관계는 없음
+  → 그러나 fixed cutoff=1.0보다 adaptive가 모든 케이스에서 더 균형잡힘

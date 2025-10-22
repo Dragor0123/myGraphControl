@@ -1,0 +1,302 @@
+================================================================
+Eigenvalue Distribution Analysis
+================================================================
+
+----------------------------------------
+Analyzing: Chameleon
+----------------------------------------
+Loading dataset: Chameleon...
+  Nodes: 2277
+  Edges: 36101
+  Features: 2325
+  Homophily: 0.2350
+Computing condition Laplacian (continuous soft-kernel)...
+  N=2277, k=10, Sparsity=0.004
+  L_cond shape: torch.Size([2277, 2277])
+  lambda_min: 0.000010
+  lambda_max: 1.542854
+
+============================================================
+Eigenvalue Distribution Analysis: Chameleon
+Homophily: 0.2350
+============================================================
+Computing eigenvalues (this may take a while)...
+
+Eigenvalue Statistics:
+  Min:    0.000010
+  Max:    1.542854
+  Mean:   1.000010
+  Median: 1.000013
+  Std:    0.260595
+
+Energy Percentile Cutoffs:
+  25%: λ = 1.0000
+  33%: λ = 1.0035
+  50%: λ = 1.1177
+  67%: λ = 1.2217
+  75%: λ = 1.2739
+
+Energy Distribution (Fixed Bands):
+  Low   [0.0, 0.5):   0.7% (  119 eigvals)
+  Mid   [0.5, 1.5):  98.8% ( 2153 eigvals)
+  High  [1.5, 2.0):   0.5% (    5 eigvals)
+
+Energy Distribution (2-Band Fixed, cutoff=1.0):
+  Low   [0.0, 1.0):  22.9% (  911 eigvals)
+  High  [1.0, 2.0):  77.1% ( 1366 eigvals)
+
+Suggested Adaptive Cutoff (50% energy): λ = 1.1177
+  Low   [0.0, 1.1):  50.0% ( 1523 eigvals)
+  High  [1.1, 2.0):  50.0% (  754 eigvals)
+
+Plot saved to: eigenvalue_plots/Chameleon_eigenvalue_analysis.png
+
+============================================================
+Analysis complete!
+============================================================
+✓ Chameleon completed
+
+----------------------------------------
+Analyzing: Squirrel
+----------------------------------------
+Loading dataset: Squirrel...
+  Nodes: 5201
+  Edges: 217073
+  Features: 2089
+  Homophily: 0.2239
+Computing condition Laplacian (continuous soft-kernel)...
+  N=5201, k=10, Sparsity=0.002
+  L_cond shape: torch.Size([5201, 5201])
+  lambda_min: 0.000010
+  lambda_max: 1.555491
+
+============================================================
+Eigenvalue Distribution Analysis: Squirrel
+Homophily: 0.2239
+============================================================
+Computing eigenvalues (this may take a while)...
+
+Eigenvalue Statistics:
+  Min:    0.000010
+  Max:    1.555491
+  Mean:   1.000010
+  Median: 1.001590
+  Std:    0.235272
+
+Energy Percentile Cutoffs:
+  25%: λ = 0.9736
+  33%: λ = 1.0055
+  50%: λ = 1.1132
+  67%: λ = 1.2149
+  75%: λ = 1.2620
+
+Energy Distribution (Fixed Bands):
+  Low   [0.0, 0.5):   0.4% (  124 eigvals)
+  Mid   [0.5, 1.5):  99.5% ( 5075 eigvals)
+  High  [1.5, 2.0):   0.1% (    2 eigvals)
+
+Energy Distribution (2-Band Fixed, cutoff=1.0):
+  Low   [0.0, 1.0):  29.1% ( 2422 eigvals)
+  High  [1.0, 2.0):  70.9% ( 2779 eigvals)
+
+Suggested Adaptive Cutoff (50% energy): λ = 1.1132
+  Low   [0.0, 1.1):  50.0% ( 3467 eigvals)
+  High  [1.1, 2.0):  50.0% ( 1734 eigvals)
+
+Plot saved to: eigenvalue_plots/Squirrel_eigenvalue_analysis.png
+
+============================================================
+Analysis complete!
+============================================================
+✓ Squirrel completed
+
+----------------------------------------
+Analyzing: Cora_ML
+----------------------------------------
+Loading dataset: Cora_ML...
+  Nodes: 2995
+  Edges: 16316
+  Features: 2879
+  Homophily: 0.7886
+Computing condition Laplacian (continuous soft-kernel)...
+  N=2995, k=10, Sparsity=0.003
+  L_cond shape: torch.Size([2995, 2995])
+  lambda_min: 0.000008
+  lambda_max: 1.528918
+
+============================================================
+Eigenvalue Distribution Analysis: Cora_ML
+Homophily: 0.7886
+============================================================
+Computing eigenvalues (this may take a while)...
+
+Eigenvalue Statistics:
+  Min:    0.000008
+  Max:    1.528918
+  Mean:   1.000010
+  Median: 1.034273
+  Std:    0.287207
+
+Energy Percentile Cutoffs:
+  25%: λ = 1.0007
+  33%: λ = 1.0686
+  50%: λ = 1.1824
+  67%: λ = 1.2748
+  75%: λ = 1.3180
+
+Energy Distribution (Fixed Bands):
+  Low   [0.0, 0.5):   0.8% (  164 eigvals)
+  Mid   [0.5, 1.5):  99.1% ( 2829 eigvals)
+  High  [1.5, 2.0):   0.1% (    2 eigvals)
+
+Energy Distribution (2-Band Fixed, cutoff=1.0):
+  Low   [0.0, 1.0):  24.9% ( 1378 eigvals)
+  High  [1.0, 2.0):  75.1% ( 1617 eigvals)
+
+Suggested Adaptive Cutoff (50% energy): λ = 1.1824
+  Low   [0.0, 1.2):  50.0% ( 2056 eigvals)
+  High  [1.2, 2.0):  50.0% (  939 eigvals)
+
+Plot saved to: eigenvalue_plots/Cora_ML_eigenvalue_analysis.png
+
+============================================================
+Analysis complete!
+============================================================
+✓ Cora_ML completed
+
+----------------------------------------
+Analyzing: Photo
+----------------------------------------
+Downloading https://github.com/shchur/gnn-benchmark/raw/master/data/npz/amazon_electronics_photo.npz
+Processing...
+Done!
+Loading dataset: Photo...
+  Nodes: 7650
+  Edges: 238162
+  Features: 745
+  Homophily: 0.8272
+Computing condition Laplacian (continuous soft-kernel)...
+  N=7650, k=10, Sparsity=0.001
+  L_cond shape: torch.Size([7650, 7650])
+  lambda_min: 0.000010
+  lambda_max: 1.750019
+
+============================================================
+Eigenvalue Distribution Analysis: Photo
+Homophily: 0.8272
+============================================================
+Computing eigenvalues (this may take a while)...
+
+Eigenvalue Statistics:
+  Min:    0.000010
+  Max:    1.750019
+  Mean:   1.000010
+  Median: 1.000070
+  Std:    0.188367
+
+Energy Percentile Cutoffs:
+  25%: λ = 0.9591
+  33%: λ = 0.9961
+  50%: λ = 1.0595
+  67%: λ = 1.1596
+  75%: λ = 1.2064
+
+Energy Distribution (Fixed Bands):
+  Low   [0.0, 0.5):   0.0% (   24 eigvals)
+  Mid   [0.5, 1.5):  99.4% ( 7610 eigvals)
+  High  [1.5, 2.0):   0.5% (   16 eigvals)
+
+Energy Distribution (2-Band Fixed, cutoff=1.0):
+  Low   [0.0, 1.0):  35.5% ( 3812 eigvals)
+  High  [1.0, 2.0):  64.5% ( 3838 eigvals)
+
+Suggested Adaptive Cutoff (50% energy): λ = 1.0595
+  Low   [0.0, 1.1):  50.0% ( 4908 eigvals)
+  High  [1.1, 2.0):  50.0% ( 2742 eigvals)
+
+Plot saved to: eigenvalue_plots/Photo_eigenvalue_analysis.png
+
+============================================================
+Analysis complete!
+============================================================
+✓ Photo completed
+
+----------------------------------------
+Analyzing: Actor
+----------------------------------------
+Downloading https://raw.githubusercontent.com/graphdml-uiuc-jlu/geom-gcn/master/new_data/film/out1_node_feature_label.txt
+Downloading https://raw.githubusercontent.com/graphdml-uiuc-jlu/geom-gcn/master/new_data/film/out1_graph_edges.txt
+Downloading https://raw.githubusercontent.com/graphdml-uiuc-jlu/geom-gcn/master/splits/film_split_0.6_0.2_0.npz
+Downloading https://raw.githubusercontent.com/graphdml-uiuc-jlu/geom-gcn/master/splits/film_split_0.6_0.2_1.npz
+Downloading https://raw.githubusercontent.com/graphdml-uiuc-jlu/geom-gcn/master/splits/film_split_0.6_0.2_2.npz
+Downloading https://raw.githubusercontent.com/graphdml-uiuc-jlu/geom-gcn/master/splits/film_split_0.6_0.2_3.npz
+Downloading https://raw.githubusercontent.com/graphdml-uiuc-jlu/geom-gcn/master/splits/film_split_0.6_0.2_4.npz
+Downloading https://raw.githubusercontent.com/graphdml-uiuc-jlu/geom-gcn/master/splits/film_split_0.6_0.2_5.npz
+Downloading https://raw.githubusercontent.com/graphdml-uiuc-jlu/geom-gcn/master/splits/film_split_0.6_0.2_6.npz
+Downloading https://raw.githubusercontent.com/graphdml-uiuc-jlu/geom-gcn/master/splits/film_split_0.6_0.2_7.npz
+Downloading https://raw.githubusercontent.com/graphdml-uiuc-jlu/geom-gcn/master/splits/film_split_0.6_0.2_8.npz
+Downloading https://raw.githubusercontent.com/graphdml-uiuc-jlu/geom-gcn/master/splits/film_split_0.6_0.2_9.npz
+Processing...
+Done!
+Loading dataset: Actor...
+  Nodes: 7600
+  Edges: 30019
+  Features: 932
+  Homophily: 0.2188
+Computing condition Laplacian (continuous soft-kernel)...
+  N=7600, k=10, Sparsity=0.001
+  L_cond shape: torch.Size([7600, 7600])
+  lambda_min: 0.000009
+  lambda_max: 1.900565
+
+============================================================
+Eigenvalue Distribution Analysis: Actor
+Homophily: 0.2188
+============================================================
+Computing eigenvalues (this may take a while)...
+
+Eigenvalue Statistics:
+  Min:    0.000009
+  Max:    1.900565
+  Mean:   1.000010
+  Median: 1.027414
+  Std:    0.236993
+
+Energy Percentile Cutoffs:
+  25%: λ = 1.0000
+  33%: λ = 1.0155
+  50%: λ = 1.0975
+  67%: λ = 1.1683
+  75%: λ = 1.2065
+
+Energy Distribution (Fixed Bands):
+  Low   [0.0, 0.5):   0.5% (  338 eigvals)
+  Mid   [0.5, 1.5):  98.9% ( 7244 eigvals)
+  High  [1.5, 2.0):   0.6% (   18 eigvals)
+
+Energy Distribution (2-Band Fixed, cutoff=1.0):
+  Low   [0.0, 1.0):  21.9% ( 2760 eigvals)
+  High  [1.0, 2.0):  78.1% ( 4840 eigvals)
+
+Suggested Adaptive Cutoff (50% energy): λ = 1.0975
+  Low   [0.0, 1.1):  50.0% ( 4866 eigvals)
+  High  [1.1, 2.0):  50.0% ( 2734 eigvals)
+
+Plot saved to: eigenvalue_plots/Actor_eigenvalue_analysis.png
+
+============================================================
+Analysis complete!
+============================================================
+✓ Actor completed
+
+================================================================
+All analyses complete!
+================================================================
+Plots saved in: eigenvalue_plots/
+
+Summary of findings:
+  - Check adaptive cutoff values for each dataset
+  - Compare with homophily ratios
+  - Homophilic datasets should have cutoff < 1.0
+  - Heterophilic datasets should have cutoff ~ 1.0
+
