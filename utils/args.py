@@ -40,6 +40,18 @@ class Arguments:
         self.parser.add_argument('--alpha_high_max', type=float, default=None, help="cap high-band gate (e.g., 0.5 for heterophily)")
         self.parser.add_argument('--norm_per_band', action='store_true', help="normalize each band before aggregation (U = Σ α_b LN(U_b))")
 
+        # Module 2: 2-Band vs 3-Band mode
+        self.parser.add_argument('--band_mode', type=str, default='2band', choices=['2band', '3band'],
+                                help="band-gating mode: 2-band (new) or 3-band (legacy)")
+        self.parser.add_argument('--adaptive_cutoff', action='store_true', default=True,
+                                help="use adaptive spectral cutoff (default: True)")
+        self.parser.add_argument('--no_adaptive_cutoff', dest='adaptive_cutoff', action='store_false',
+                                help="use fixed cutoff instead of adaptive")
+        self.parser.add_argument('--fixed_cutoff', type=float, default=1.0,
+                                help="fixed cutoff value when adaptive_cutoff=False")
+        self.parser.add_argument('--adaptive_percentile', type=float, default=0.5,
+                                help="energy percentile for adaptive cutoff (default: 0.5 for 50%% split)")
+
         # Module 3: Confidence-Aware Injection
         self.parser.add_argument('--confidence', type=str, default='none', choices=['none', 'knn', 'ema'],
                                 help="confidence mode: none, knn (supervised), ema (few-shot)")

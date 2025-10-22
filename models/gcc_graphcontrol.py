@@ -8,7 +8,7 @@ from torch_geometric.nn import global_mean_pool, global_add_pool, global_max_poo
 from utils.register import register
 import copy
 from .gcc import GCC
-from .filters import BandGatingFilter
+from .filters import BandGatingFilter, BandGatingFilter2Band
 from utils.confidence import ConfidenceEMA, compute_confidence_knn, apply_confidence_gating
 
 @register.model_register
@@ -29,6 +29,12 @@ class GCC_GraphControl(nn.Module):
         cheb_k = kwargs.pop('cheb_k', 3)
         self.alpha_high_max = kwargs.pop('alpha_high_max', None)
         norm_per_band = kwargs.pop('norm_per_band', False)
+
+        # Module 2: Band-Gating mode selection (2-band vs 3-band)
+        self.band_mode = kwargs.pop('band_mode', '2band')  # '2band' or '3band'
+        self.adaptive_cutoff = kwargs.pop('adaptive_cutoff', True)  # Adaptive vs fixed cutoff
+        self.fixed_cutoff = kwargs.pop('fixed_cutoff', 1.0)  # Fixed cutoff value (if adaptive=False)
+        self.adaptive_percentile = kwargs.pop('adaptive_percentile', 0.5)  # Energy percentile for adaptive cutoff
 
         # Module 3: Confidence
         self.confidence_mode = kwargs.pop('confidence', 'none')
@@ -55,9 +61,24 @@ class GCC_GraphControl(nn.Module):
 
         # Band-gating (Module 2)
         if self.use_band_gate:
-            self.band_filter = BandGatingFilter(hidden_dim=hidden_size, cheb_k=cheb_k, norm_per_band=norm_per_band)
-            norm_mode = "per-band (U = Σ α_b LN(U_b))" if norm_per_band else "post-agg (U = LN(Σ α_b U_b))"
-            print(f"[Band-Gating] Enabled with K={cheb_k}, norm={norm_mode}, alpha_high_max={self.alpha_high_max}")
+            if self.band_mode == '2band':
+                # New 2-band filter with adaptive/fixed cutoff
+                self.band_filter = BandGatingFilter2Band(
+                    hidden_dim=hidden_size,
+                    cheb_k=cheb_k,
+                    norm_per_band=norm_per_band,
+                    adaptive=self.adaptive_cutoff,
+                    fixed_cutoff=self.fixed_cutoff,
+                    adaptive_percentile=self.adaptive_percentile
+                )
+                cutoff_mode = f"adaptive (p={self.adaptive_percentile})" if self.adaptive_cutoff else f"fixed={self.fixed_cutoff}"
+                norm_mode = "per-band" if norm_per_band else "post-agg"
+                print(f"[Band-Gating-2Band] K={cheb_k}, cutoff={cutoff_mode}, norm={norm_mode}, alpha_high_max={self.alpha_high_max}")
+            else:
+                # Legacy 3-band filter
+                self.band_filter = BandGatingFilter(hidden_dim=hidden_size, cheb_k=cheb_k, norm_per_band=norm_per_band)
+                norm_mode = "per-band" if norm_per_band else "post-agg"
+                print(f"[Band-Gating-3Band] K={cheb_k}, norm={norm_mode}, alpha_high_max={self.alpha_high_max}")
 
         # Confidence (Module 3)
         if self.confidence_mode == 'ema':
@@ -130,12 +151,27 @@ class GCC_GraphControl(nn.Module):
                 )
 
                 # Apply band-gating to node embeddings [N_sub, hidden]
-                node_h_gated, alphas, band_stats = self.band_filter(
-                    L_cond_subgraph,
-                    node_h,
-                    lambda_max=lambda_max,
-                    alpha_high_max=self.alpha_high_max
-                )
+                if self.band_mode == '2band':
+                    # 2-band filter returns 4 values
+                    node_h_gated, alphas, band_stats, cutoff_info = self.band_filter(
+                        L_cond_subgraph,
+                        node_h,
+                        lambda_max=lambda_max,
+                        alpha_high_max=self.alpha_high_max
+                    )
+                    # Log cutoff info on first batch
+                    if hasattr(self, '_first_batch_logged') == False:
+                        self._first_batch_logged = True
+                        print(f"  [2-Band Cutoff] λ={cutoff_info['cutoff']:.4f}, "
+                              f"energy=({cutoff_info['energy_split'][0]:.1f}%, {cutoff_info['energy_split'][1]:.1f}%)")
+                else:
+                    # 3-band filter returns 3 values
+                    node_h_gated, alphas, band_stats = self.band_filter(
+                        L_cond_subgraph,
+                        node_h,
+                        lambda_max=lambda_max,
+                        alpha_high_max=self.alpha_high_max
+                    )
 
                 # Pool gated node embeddings to graph-level
                 x_down = global_add_pool(node_h_gated, batch)

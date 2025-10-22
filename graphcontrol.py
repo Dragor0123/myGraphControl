@@ -200,11 +200,16 @@ def finetune(config, model, train_loader, device, full_x_sim, test_loader, L_con
                 # Prepare band filters for spectral loss
                 band_filters = None
                 if hasattr(model, 'band_filter') and model.band_filter is not None:
-                    band_filters = {
-                        'low': model.band_filter.cheb_low,
-                        'mid': model.band_filter.cheb_mid,
-                        'high': model.band_filter.cheb_high,
-                    }
+                    # Check if 3-band (has cheb_low/mid/high attributes) or 2-band (dynamic coeffs)
+                    if hasattr(model.band_filter, 'cheb_low'):
+                        # 3-band mode (BandGatingFilter)
+                        band_filters = {
+                            'low': model.band_filter.cheb_low,
+                            'mid': model.band_filter.cheb_mid,
+                            'high': model.band_filter.cheb_high,
+                        }
+                    # For 2-band mode (BandGatingFilter2Band), band_filters remains None
+                    # since coefficients are computed dynamically
 
                 # Prepare identity Laplacian for base (no condition)
                 N_nodes = node_h_base.size(0)
@@ -255,7 +260,9 @@ def finetune(config, model, train_loader, device, full_x_sim, test_loader, L_con
             # Track band statistics if available
             if band_stats is not None:
                 epoch_band_stats['rms_low'].append(band_stats.get('rms_low', 0.0))
-                epoch_band_stats['rms_mid'].append(band_stats.get('rms_mid', 0.0))
+                # For 2-band mode, rms_mid may not exist
+                if 'rms_mid' in band_stats:
+                    epoch_band_stats['rms_mid'].append(band_stats.get('rms_mid', 0.0))
                 epoch_band_stats['rms_high'].append(band_stats.get('rms_high', 0.0))
                 epoch_band_stats['rms_ratio_high_low'].append(band_stats.get('rms_ratio_high_low', 1.0))
 
@@ -293,14 +300,16 @@ def finetune(config, model, train_loader, device, full_x_sim, test_loader, L_con
             phase = "P1" if config.lora and epoch < config.phase1_epochs else ("P2" if config.lora else "")
 
             # Log detailed info
+            # Handle 2-band vs 3-band mode
+            num_bands = len(current_alphas) if current_alphas is not None else 0
             log_entry = {
                 'epoch': epoch,
                 'phase': phase,
                 'loss': avg_loss,
                 'accuracy': acc,
                 'alpha_low': current_alphas[0] if current_alphas is not None else None,
-                'alpha_mid': current_alphas[1] if current_alphas is not None else None,
-                'alpha_high': current_alphas[2] if current_alphas is not None else None,
+                'alpha_mid': current_alphas[1] if num_bands == 3 else None,
+                'alpha_high': current_alphas[2] if num_bands == 3 else (current_alphas[1] if num_bands == 2 else None),
                 'mean_conf': avg_conf,
                 'lora_reg': avg_lora_reg if config.lora else None,
                 'spec_loss': avg_spec_loss if spec_criterion is not None else None,
@@ -318,7 +327,11 @@ def finetune(config, model, train_loader, device, full_x_sim, test_loader, L_con
             if phase:
                 postfix["Phase"] = phase
             if current_alphas is not None:
-                postfix.update({f"α_{b}": f"{current_alphas[i]:.3f}" for i, b in enumerate(['L', 'M', 'H'])})
+                # Handle 2-band vs 3-band
+                if num_bands == 2:
+                    postfix.update({f"α_{b}": f"{current_alphas[i]:.3f}" for i, b in enumerate(['L', 'H'])})
+                elif num_bands == 3:
+                    postfix.update({f"α_{b}": f"{current_alphas[i]:.3f}" for i, b in enumerate(['L', 'M', 'H'])})
             if avg_conf is not None:
                 postfix["Conf"] = f"{avg_conf:.3f}"
             if config.lora and avg_lora_reg > 0:
@@ -441,24 +454,24 @@ def main(config):
         # Print detailed epoch logs for analysis
         if len(config.seeds) == 1:  # Only print detailed logs for single seed runs
             print("\n" + "="*120)
-            print("DETAILED EPOCH LOGS")
+            print("DETAILED EPOCH LOGS (2-Band Mode)")
             print("="*120)
 
             # Check if band statistics are available
             has_band_stats = any(log.get('rms_low') is not None for log in epoch_logs)
 
             if config.lora and has_band_stats:
-                print(f"{'Epoch':<8} {'Phase':<8} {'Loss':<10} {'Accuracy':<10} {'α_L':<8} {'α_M':<8} {'α_H':<8} {'Conf':<8} {'RMS_L':<8} {'RMS_M':<8} {'RMS_H':<8} {'H/L':<8} {'LoRA':<10}")
-                print("-"*120)
-            elif config.lora:
-                print(f"{'Epoch':<8} {'Phase':<8} {'Loss':<10} {'Accuracy':<10} {'α_L':<8} {'α_M':<8} {'α_H':<8} {'Conf':<8} {'LoRA_Reg':<10}")
-                print("-"*90)
-            elif has_band_stats:
-                print(f"{'Epoch':<8} {'Loss':<10} {'Accuracy':<10} {'α_L':<8} {'α_M':<8} {'α_H':<8} {'Conf':<8} {'RMS_L':<8} {'RMS_M':<8} {'RMS_H':<8} {'H/L':<8}")
+                print(f"{'Epoch':<8} {'Phase':<8} {'Loss':<10} {'Accuracy':<10} {'α_L':<8} {'α_H':<8} {'Conf':<8} {'RMS_L':<8} {'RMS_H':<8} {'H/L':<8} {'LoRA':<10}")
                 print("-"*110)
+            elif config.lora:
+                print(f"{'Epoch':<8} {'Phase':<8} {'Loss':<10} {'Accuracy':<10} {'α_L':<8} {'α_H':<8} {'Conf':<8} {'LoRA_Reg':<10}")
+                print("-"*85)
+            elif has_band_stats:
+                print(f"{'Epoch':<8} {'Loss':<10} {'Accuracy':<10} {'α_L':<8} {'α_H':<8} {'Conf':<8} {'RMS_L':<8} {'RMS_H':<8} {'H/L':<8}")
+                print("-"*95)
             else:
-                print(f"{'Epoch':<8} {'Loss':<10} {'Accuracy':<10} {'α_L':<8} {'α_M':<8} {'α_H':<8} {'Conf':<8}")
-                print("-"*80)
+                print(f"{'Epoch':<8} {'Loss':<10} {'Accuracy':<10} {'α_L':<8} {'α_H':<8} {'Conf':<8}")
+                print("-"*75)
 
             for log in epoch_logs:
                 epoch = log['epoch']
@@ -466,32 +479,32 @@ def main(config):
                 loss = log['loss']
                 acc = log['accuracy']
                 a_l = log['alpha_low'] if log['alpha_low'] is not None else 0.0
-                a_m = log['alpha_mid'] if log['alpha_mid'] is not None else 0.0
                 a_h = log['alpha_high'] if log['alpha_high'] is not None else 0.0
                 conf = log['mean_conf'] if log['mean_conf'] is not None else 0.0
                 lora_reg = log.get('lora_reg', 0.0) if log.get('lora_reg') is not None else 0.0
 
                 rms_l = log.get('rms_low', 0.0) if log.get('rms_low') is not None else 0.0
-                rms_m = log.get('rms_mid', 0.0) if log.get('rms_mid') is not None else 0.0
                 rms_h = log.get('rms_high', 0.0) if log.get('rms_high') is not None else 0.0
                 rms_ratio = log.get('rms_ratio_high_low', 0.0) if log.get('rms_ratio_high_low') is not None else 0.0
 
                 if config.lora and has_band_stats:
-                    print(f"{epoch:<8} {phase:<8} {loss:<10.4f} {acc:<10.4f} {a_l:<8.4f} {a_m:<8.4f} {a_h:<8.4f} {conf:<8.4f} {rms_l:<8.4f} {rms_m:<8.4f} {rms_h:<8.4f} {rms_ratio:<8.2f} {lora_reg:<10.4e}")
+                    print(f"{epoch:<8} {phase:<8} {loss:<10.4f} {acc:<10.4f} {a_l:<8.4f} {a_h:<8.4f} {conf:<8.4f} {rms_l:<8.4f} {rms_h:<8.4f} {rms_ratio:<8.2f} {lora_reg:<10.4e}")
                 elif config.lora:
-                    print(f"{epoch:<8} {phase:<8} {loss:<10.4f} {acc:<10.4f} {a_l:<8.4f} {a_m:<8.4f} {a_h:<8.4f} {conf:<8.4f} {lora_reg:<10.4e}")
+                    print(f"{epoch:<8} {phase:<8} {loss:<10.4f} {acc:<10.4f} {a_l:<8.4f} {a_h:<8.4f} {conf:<8.4f} {lora_reg:<10.4e}")
                 elif has_band_stats:
-                    print(f"{epoch:<8} {loss:<10.4f} {acc:<10.4f} {a_l:<8.4f} {a_m:<8.4f} {a_h:<8.4f} {conf:<8.4f} {rms_l:<8.4f} {rms_m:<8.4f} {rms_h:<8.4f} {rms_ratio:<8.2f}")
+                    print(f"{epoch:<8} {loss:<10.4f} {acc:<10.4f} {a_l:<8.4f} {a_h:<8.4f} {conf:<8.4f} {rms_l:<8.4f} {rms_h:<8.4f} {rms_ratio:<8.2f}")
                 else:
-                    print(f"{epoch:<8} {loss:<10.4f} {acc:<10.4f} {a_l:<8.4f} {a_m:<8.4f} {a_h:<8.4f} {conf:<8.4f}")
+                    print(f"{epoch:<8} {loss:<10.4f} {acc:<10.4f} {a_l:<8.4f} {a_h:<8.4f} {conf:<8.4f}")
 
             # Print separator line
-            if has_band_stats:
-                print("="*120 + "\n")
+            if config.lora and has_band_stats:
+                print("="*110 + "\n")
             elif config.lora:
-                print("="*90 + "\n")
+                print("="*85 + "\n")
+            elif has_band_stats:
+                print("="*95 + "\n")
             else:
-                print("="*80 + "\n")
+                print("="*75 + "\n")
 
     final_acc, final_acc_std = np.mean(acc_list), np.std(acc_list)
     print(f"# final_acc: {final_acc:.4f}±{final_acc_std:.4f}")
